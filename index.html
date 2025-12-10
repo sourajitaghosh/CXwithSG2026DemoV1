@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CX with SG 2026 Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: #f5f5f5;
+    }
+
+    header {
+      background: #1f2933;
+      color: #fff;
+      padding: 12px 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: #111827;
+      border-bottom: 1px solid #020617;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 10px 16px;
+      cursor: pointer;
+      color: #cbd5f5;
+      font-size: 14px;
+      border-right: 1px solid #020617;
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .tab:hover {
+      background: #1f2937;
+      color: #ffffff;
+    }
+
+    .tab.active {
+      background: #ffffff;
+      color: #000;
+      font-weight: 600;
+    }
+
+    .content {
+      height: calc(100vh - 100px);
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: white;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>CX with SG 2026 Demo</h1>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" id="tabs">
+
+    <div class="tab active" data-url="1b2b_b2c_demo.html">B2B / B2C Demo</div>
+    <div class="tab" data-url="2contract_renewal_demo.html">Contract Renewal</div>
+    <div class="tab" data-url="3subscription_replenishment_demo.html">Subscription Replenishment</div>
+    <div class="tab" data-url="4employee_enrollment_demo.html">Employee Enrollment</div>
+    <div class="tab" data-url="5compliance_demo.html">Compliance Demo</div>
+    <div class="tab" data-url="6cross_sell_demo.html">Cross Sell</div>
+    <div class="tab" data-url="7returns_portal_demo.html">Returns Portal</div>
+    <div class="tab" data-url="8bulk_ordering_demo.html">Bulk Ordering</div>
+    <div class="tab" data-url="9emergency_supply_portal.html">Emergency Supply Portal</div>
+
+    <div class="tab" data-url="ten_10rfq_renewal_demo.html">RFQ Renewal</div>
+    <div class="tab" data-url="ten_11subscription_management_demo.html">Subscription Management</div>
+    <div class="tab" data-url="ten_12employee-portal-demo.html">Employee Portal</div>
+    <div class="tab" data-url="ten_13quick_reorder_demo.html">Quick Reorder</div>
+    <div class="tab" data-url="ten_14saved_carts_demo.html">Saved Carts</div>
+    <div class="tab" data-url="ten_15guest_checkout_demo.html">Guest Checkout</div>
+    <div class="tab" data-url="ten_16personalized_dashboard.html">Personalized Dashboard</div>
+    <div class="tab" data-url="ten_17inventory_demo.html">Inventory Demo</div>
+    <div class="tab" data-url="ten_18ai_copilot_demo.html">AI Copilot</div>
+    <div class="tab" data-url="ten_19ar_product_demo.html">AR Product Demo</div>
+
+    <div class="tab" data-url="twenty_20voice_ordering_demo.html">Voice Ordering</div>
+    <div class="tab" data-url="twenty_21iot_replenishment_demo.html">IoT Replenishment</div>
+    <div class="tab" data-url="twenty_22ai_product_recommendations_demo.html">AI Recommendations</div>
+    <div class="tab" data-url="twenty_23workforce_bundling_demo.html">Workforce Bundling</div>
+    <div class="tab" data-url="twenty_24campaign_journey_demo.html">Campaign Journey</div>
+    <div class="tab" data-url="twenty_26unified_commerce_demo.html">Unified Commerce</div>
+    <div class="tab" data-url="twenty_27smart_inventory_demo.html">Smart Inventory</div>
+    <div class="tab" data-url="twenty_28enterprise_marketplace_demo.html">Enterprise Marketplace</div>
+    <div class="tab" data-url="twenty_29b2b_cpq_demo.html">B2B CPQ</div>
+
+    <div class="tab" data-url="thirty_30procurement_analytics_demo.html">Procurement Analytics</div>
+    <div class="tab" data-url="thirty_31digital_twin_warehouse_demo.html">Digital Twin Warehouse</div>
+
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="content">
+    <iframe id="contentFrame" src="1b2b_b2c_demo.html"></iframe>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const frame = document.getElementById("contentFrame");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        const url = tab.getAttribute("data-url");
+        frame.src = url;
+      });
+    });
+  </script>
+
+</body>
+</html>
