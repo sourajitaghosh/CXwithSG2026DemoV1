@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Product Visualization - Industrial Equipment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .step.completed {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 2px;
+            background: #dee2e6;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            border-color: #4facfe;
+        }
+
+        .product-card.selected {
+            border-color: #ff6b6b;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.3);
+        }
+
+        .product-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin: 0 auto 10px;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .product-size {
+            color: #666;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .ar-camera {
+            background: #000;
+            border-radius: 15px;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .ar-camera.active {
+            display: block;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #1a1a1a, #2d2d2d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ar-product {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .ar-grid {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 80px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(79, 172, 254, 0.3) 0px,
+                rgba(79, 172, 254, 0.3) 1px,
+                transparent 1px,
+                transparent 20px
+            ),
+            repeating-linear-gradient(
+                0deg,
+                rgba(79, 172, 254, 0.3) 0px,
+                rgba(79, 172, 254, 0.3) 1px,
+                transparent 1px,
+                transparent 20px
+            );
+            border-radius: 10px;
+        }
+
+        .dimensions {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .dimensions.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dimension-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .dimension-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .fit-status {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        .fit-status.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .action-button:active {
+            transform: translateY(0);
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .action-button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .secondary-button {
+            background: transparent;
+            border: 2px solid #4facfe;
+            color: #4facfe;
+        }
+
+        .secondary-button:hover {
+            background: #4facfe;
+            color: white;
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .confirmation {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .confirmation.active {
+            display: block;
+            animation: bounceIn 0.8s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+
+        .kpi-metrics {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .kpi-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .kpi-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .kpi-item:last-child {
+            border-bottom: none;
+        }
+
+        .kpi-value {
+            color: #43e97b;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mobile-note {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Industrial AR Viewer</h1>
+            <p>Visualize equipment before you buy</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step active" id="step1">1</div>
+            <div class="step" id="step2">2</div>
+            <div class="step" id="step3">3</div>
+            <div class="step" id="step4">4</div>
+            <div class="step" id="step5">5</div>
+        </div>
+
+        <div class="content">
+            <div class="mobile-note">
+                📱 This demo works best on mobile devices with camera access
+            </div>
+
+            <!-- Step 1: Product Catalog -->
+            <div id="catalog-step">
+                <h3 style="margin-bottom: 15px; color: #333;">Select Equipment to Visualize</h3>
+                <div class="product-grid">
+                    <div class="product-card" data-product="conveyor">
+                        <div class="product-icon">🔧</div>
+                        <div class="product-name">Industrial Conveyor</div>
+                        <div class="product-size">12ft × 3ft × 4ft</div>
+                    </div>
+                    <div class="product-card" data-product="press">
+                        <div class="product-icon">⚡</div>
+                        <div class="product-name">Hydraulic Press</div>
+                        <div class="product-size">8ft × 6ft × 10ft</div>
+                    </div>
+                    <div class="product-card" data-product="tank">
+                        <div class="product-icon">🛢️</div>
+                        <div class="product-name">Storage Tank</div>
+                        <div class="product-size">15ft × 15ft × 20ft</div>
+                    </div>
+                    <div class="product-card" data-product="robot">
+                        <div class="product-icon">🤖</div>
+                        <div class="product-name">Assembly Robot</div>
+                        <div class="product-size">6ft × 4ft × 8ft</div>
+                    </div>
+                </div>
+                <button class="action-button" id="view-ar-btn" style="opacity: 0.5;" disabled>
+                    Select Product to View in AR
+                </button>
+            </div>
+
+            <!-- Step 2: AR Camera -->
+            <div id="ar-step" class="hidden">
+                <h3 style="margin-bottom: 15px; color: #333;">AR Product Placement</h3>
+                <div class="ar-camera active">
+                    <div class="camera-overlay">
+                        <div class="ar-product" id="ar-product">🔧</div>
+                        <div class="ar-grid"></div>
+                    </div>
+                </div>
+                <p style="text-align: center; color: #666; margin-bottom: 20px;">
+                    📍 Move your device to position the equipment in your space
+                </p>
+                <button class="action-button" id="check-fit-btn">
+                    <span class="loading"></span> Analyzing Fit...
+                </button>
+            </div>
+
+            <!-- Step 3: Dimensions Check -->
+            <div id="dimensions-step" class="hidden">
+                <h3 style="margin-bottom: 15px; color: #333;">Verify Dimensions</h3>
+                <div class="dimensions active">
+                    <div class="dimension-item">
+                        <span>Length:</span>
+                        <span id="dim-length">12 ft</span>
+                    </div>
+                    <div class="dimension-item">
+                        <span>Width:</span>
+                        <span id="dim-width">3 ft</span>
+                    </div>
+                    <div class="dimension-item">
+                        <span>Height:</span>
+                        <span id="dim-height">4 ft</span>
+                    </div>
+                    <div class="dimension-item">
+                        <span>Clearance:</span>
+                        <span id="dim-clearance">2 ft all sides</span>
+                    </div>
+                </div>
+                <button class="action-button" id="confirm-placement-btn">
+                    ✅ Confirm Placement
+                </button>
+            </div>
+
+            <!-- Step 4: Fit Status -->
+            <div id="fit-step" class="hidden">
+                <div class="fit-status active">
+                    <h3 style="margin-bottom: 10px;">✅ Perfect Fit!</h3>
+                    <p>Equipment fits safely in your space with proper clearance</p>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 15px; margin-bottom: 20px;">
+                    <h4 style="color: #333; margin-bottom: 10px;">Safety Check Results:</h4>
+                    <div style="color: #43e97b; margin-bottom: 5px;">✓ Minimum clearance: 2ft maintained</div>
+                    <div style="color: #43e97b; margin-bottom: 5px;">✓ Load bearing capacity: Adequate</div>
+                    <div style="color: #43e97b;">✓ Access points: Clear</div>
+                </div>
+                <button class="action-button" id="finalize-order-btn">
+                    🛒 Confirm Purchase Order
+                </button>
+                <button class="action-button secondary-button" id="try-again-btn">
+                    🔄 Try Different Product
+                </button>
+            </div>
+
+            <!-- Step 5: Confirmation -->
+            <div id="confirmation-step" class="hidden">
+                <div class="confirmation active">
+                    <div class="success-icon">🎉</div>
+                    <h3 style="margin-bottom: 15px;">Order Confirmed!</h3>
+                    <p style="margin-bottom: 20px;">Your industrial conveyor has been ordered with confidence. Expected delivery: 2-3 weeks.</p>
+                    <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px;">
+                        <strong>Order #AR-2025-0831</strong><br>
+                        Industrial Conveyor - 12ft × 3ft × 4ft<br>
+                        Total: $24,500
+                    </div>
+                </div>
+
+                <div class="kpi-metrics">
+                    <div class="kpi-title">📊 Order Confidence Metrics</div>
+                    <div class="kpi-item">
+                        <span>Return Risk Reduction:</span>
+                        <span class="kpi-value">-78%</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Decision Confidence:</span>
+                        <span class="kpi-value">95%</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Time to Decision:</span>
+                        <span class="kpi-value">-60%</span>
+                    </div>
+                    <div class="kpi-item">
+                        <span>Installation Issues:</span>
+                        <span class="kpi-value">-85%</span>
+                    </div>
+                </div>
+
+                <button class="action-button" id="start-over-btn" style="margin-top: 20px;">
+                    🔄 Start New AR Session
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedProduct = null;
+        const products = {
+            conveyor: { name: 'Industrial Conveyor', icon: '🔧', dimensions: ['12 ft', '3 ft', '4 ft'] },
+            press: { name: 'Hydraulic Press', icon: '⚡', dimensions: ['8 ft', '6 ft', '10 ft'] },
+            tank: { name: 'Storage Tank', icon: '🛢️', dimensions: ['15 ft', '15 ft', '20 ft'] },
+            robot: { name: 'Assembly Robot', icon: '🤖', dimensions: ['6 ft', '4 ft', '8 ft'] }
+        };
+
+        // Step management
+        function updateStepIndicator(step) {
+            for (let i = 1; i <= 5; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                stepEl.classList.remove('active', 'completed');
+                if (i < step) {
+                    stepEl.classList.add('completed');
+                } else if (i === step) {
+                    stepEl.classList.add('active');
+                }
+            }
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.content > div:not(.mobile-note)').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Show current step
+            const stepElements = {
+                1: 'catalog-step',
+                2: 'ar-step',
+                3: 'dimensions-step',
+                4: 'fit-step',
+                5: 'confirmation-step'
+            };
+            
+            document.getElementById(stepElements[step]).classList.remove('hidden');
+            updateStepIndicator(step);
+            currentStep = step;
+        }
+
+        // Product selection
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove previous selection
+                document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+                
+                // Select current card
+                card.classList.add('selected');
+                selectedProduct = card.dataset.product;
+                
+                // Enable AR button
+                const viewArBtn = document.getElementById('view-ar-btn');
+                viewArBtn.disabled = false;
+                viewArBtn.style.opacity = '1';
+                viewArBtn.textContent = `View ${products[selectedProduct].name} in AR`;
+            });
+        });
+
+        // AR View
+        document.getElementById('view-ar-btn').addEventListener('click', () => {
+            if (!selectedProduct) return;
+            
+            // Update AR product icon
+            document.getElementById('ar-product').textContent = products[selectedProduct].icon;
+            
+            showStep(2);
+            
+            // Simulate camera analysis
+            setTimeout(() => {
+                document.getElementById('check-fit-btn').innerHTML = 'Check Dimensions & Fit';
+                document.getElementById('check-fit-btn').disabled = false;
+            }, 3000);
+        });
+
+        // Check Fit
+        document.getElementById('check-fit-btn').addEventListener('click', () => {
+            // Update dimensions
+            const dims = products[selectedProduct].dimensions;
+            document.getElementById('dim-length').textContent = dims[0];
+            document.getElementById('dim-width').textContent = dims[1];
+            document.getElementById('dim-height').textContent = dims[2];
+            
+            showStep(3);
+        });
+
+        // Confirm Placement
+        document.getElementById('confirm-placement-btn').addEventListener('click', () => {
+            showStep(4);
+        });
+
+        // Finalize Order
+        document.getElementById('finalize-order-btn').addEventListener('click', () => {
+            showStep(5);
+        });
+
+        // Try Again
+        document.getElementById('try-again-btn').addEventListener('click', () => {
+            selectedProduct = null;
+            document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+            const viewArBtn = document.getElementById('view-ar-btn');
+            viewArBtn.disabled = true;
+            viewArBtn.style.opacity = '0.5';
+            viewArBtn.textContent = 'Select Product to View in AR';
+            
+            showStep(1);
+        });
+
+        // Start Over
+        document.getElementById('start-over-btn').addEventListener('click', () => {
+            selectedProduct = null;
+            document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+            const viewArBtn = document.getElementById('view-ar-btn');
+            viewArBtn.disabled = true;
+            viewArBtn.style.opacity = '0.5';
+            viewArBtn.textContent = 'Select Product to View in AR';
+            
+            // Reset AR button
+            document.getElementById('check-fit-btn').innerHTML = '<span class="loading"></span> Analyzing Fit...';
+            document.getElementById('check-fit-btn').disabled = true;
+            
+            showStep(1);
+        });
+
+        // Initialize
+        showStep(1);
+    </script>
+</body>
+</html>

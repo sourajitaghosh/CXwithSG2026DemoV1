@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProcurePro - Personalized Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .welcome-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #ff6b6b, #ffa726);
+            background-size: 300% 100%;
+            animation: gradient 3s ease infinite;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .budget-card .card-icon { background: linear-gradient(45deg, #4CAF50, #45a049); }
+        .contracts-card .card-icon { background: linear-gradient(45deg, #2196F3, #1976D2); }
+        .alerts-card .card-icon { background: linear-gradient(45deg, #ff6b6b, #e55353); }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .budget-card .card-value { color: #4CAF50; }
+        .contracts-card .card-value { color: #2196F3; }
+        .alerts-card .card-value { color: #ff6b6b; }
+
+        .frequent-items {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .item-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            background: #eef2ff;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f2f5;
+            color: #555;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .shortcuts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .shortcut-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .shortcut-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .shortcut-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .shortcut-1 .shortcut-icon { background: linear-gradient(45deg, #FF6B6B, #FF8E53); }
+        .shortcut-2 .shortcut-icon { background: linear-gradient(45deg, #4ECDC4, #44A08D); }
+        .shortcut-3 .shortcut-icon { background: linear-gradient(45deg, #A8EDEA, #FED6E3); color: #333; }
+        .shortcut-4 .shortcut-icon { background: linear-gradient(45deg, #FFE259, #FFA751); color: #333; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 4px;
+            transition: width 2s ease-in-out;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #ff6b6b);
+            background-size: 200% 100%;
+            animation: loading 3s ease-in-out, gradient 2s ease infinite;
+            z-index: 1001;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            .shortcuts {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-bar" id="loadingBar"></div>
+    
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo">ProcurePro</div>
+            <div class="user-info">
+                <span>Welcome back, Sarah!</span>
+                <div class="avatar">SM</div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>Your Personalized Dashboard</h1>
+            <p style="margin-top: 0.5rem; color: #666; font-size: 1.1rem;">Everything you need for efficient procurement, tailored to your role as Senior Purchasing Agent</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card budget-card">
+                <div class="card-header">
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">Budget Status</div>
+                </div>
+                <div class="card-value">$847K</div>
+                <div>Remaining this quarter</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 68%"></div>
+                </div>
+            </div>
+
+            <div class="card contracts-card">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">Active Contracts</div>
+                </div>
+                <div class="card-value">23</div>
+                <div>3 expiring in 30 days</div>
+            </div>
+
+            <div class="card alerts-card pulse">
+                <div class="card-header">
+                    <div class="card-icon">⚠️</div>
+                    <div class="card-title">Priority Alerts</div>
+                </div>
+                <div class="card-value">4</div>
+                <div>Require immediate attention</div>
+            </div>
+        </div>
+
+        <div class="frequent-items">
+            <h2 class="section-title">
+                🔥 Your Most Ordered Items
+            </h2>
+            <div class="items-grid">
+                <div class="item-card" onclick="reorderItem('Industrial Printer Paper')">
+                    <div class="item-name">Industrial Printer Paper</div>
+                    <div class="item-details">Last ordered: 2 days ago • Avg monthly: 15 cases</div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="event.stopPropagation(); quickReorder('Industrial Printer Paper')">⚡ Quick Reorder</button>
+                        <button class="btn btn-secondary">View Details</button>
+                    </div>
+                </div>
+
+                <div class="item-card" onclick="reorderItem('Ergonomic Office Chairs')">
+                    <div class="item-name">Ergonomic Office Chairs</div>
+                    <div class="item-details">Contract price: $340/unit • Next bulk order due</div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="event.stopPropagation(); quickReorder('Ergonomic Office Chairs')">⚡ Quick Reorder</button>
+                        <button class="btn btn-secondary">View Contract</button>
+                    </div>
+                </div>
+
+                <div class="item-card" onclick="reorderItem('Network Switches')">
+                    <div class="item-name">Network Switches (24-port)</div>
+                    <div class="item-details">Preferred vendor: TechCorp • Lead time: 5-7 days</div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="event.stopPropagation(); quickReorder('Network Switches')">⚡ Quick Reorder</button>
+                        <button class="btn btn-secondary">Check Stock</button>
+                    </div>
+                </div>
+
+                <div class="item-card" onclick="reorderItem('Coffee Supplies')">
+                    <div class="item-name">Premium Coffee Supplies</div>
+                    <div class="item-details">Monthly subscription • Auto-renewal in 12 days</div>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="event.stopPropagation(); quickReorder('Coffee Supplies')">⚡ Adjust Order</button>
+                        <button class="btn btn-secondary">Manage Sub.</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="frequent-items">
+            <h2 class="section-title">
+                ⚡ Quick Actions & Shortcuts
+            </h2>
+            <div class="shortcuts">
+                <div class="shortcut-card shortcut-1" onclick="openSavedCarts()">
+                    <div class="shortcut-icon">🛒</div>
+                    <h3>Saved Carts</h3>
+                    <p>3 pending approval</p>
+                </div>
+
+                <div class="shortcut-card shortcut-2" onclick="openReports()">
+                    <div class="shortcut-icon">📊</div>
+                    <h3>Spending Reports</h3>
+                    <p>Generate & export</p>
+                </div>
+
+                <div class="shortcut-card shortcut-3" onclick="openVendorPortal()">
+                    <div class="shortcut-icon">🤝</div>
+                    <h3>Vendor Portal</h3>
+                    <p>Manage relationships</p>
+                </div>
+
+                <div class="shortcut-card shortcut-4" onclick="openEmergencyProcurement()">
+                    <div class="shortcut-icon">🚨</div>
+                    <h3>Emergency Orders</h3>
+                    <p>Fast-track approval</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <strong>Success!</strong> Item added to your cart for quick ordering.
+    </div>
+
+    <script>
+        // Initialize dashboard with loading animation
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('loadingBar').style.display = 'none';
+            }, 3000);
+
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    bar.style.width = bar.style.width;
+                });
+            }, 1000);
+        });
+
+        // Quick reorder functionality
+        function quickReorder(itemName) {
+            showNotification(`${itemName} added to quick order queue!`);
+            
+            // Animate the card
+            event.target.closest('.item-card').style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                event.target.closest('.item-card').style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function reorderItem(itemName) {
+            console.log(`Opening detailed view for: ${itemName}`);
+            showNotification(`Loading ${itemName} details...`);
+        }
+
+        // Shortcut functions
+        function openSavedCarts() {
+            showNotification('Opening saved carts with 3 items pending approval...');
+            console.log('Demo: Would navigate to saved carts page');
+        }
+
+        function openReports() {
+            showNotification('Loading your spending analytics dashboard...');
+            console.log('Demo: Would open reporting module');
+        }
+
+        function openVendorPortal() {
+            showNotification('Connecting to vendor management portal...');
+            console.log('Demo: Would open vendor portal');
+        }
+
+        function openEmergencyProcurement() {
+            showNotification('Opening emergency procurement workflow...');
+            console.log('Demo: Would open emergency ordering system');
+        }
+
+        // Notification system
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.innerHTML = `<strong>Action Triggered:</strong> ${message}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add some interactive hover effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.background = 'rgba(255, 255, 255, 1)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.background = 'rgba(255, 255, 255, 0.95)';
+            });
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const alertCard = document.querySelector('.alerts-card .card-value');
+            const currentAlerts = parseInt(alertCard.textContent);
+            
+            // Randomly update alert count (demo purposes)
+            if (Math.random() > 0.7) {
+                alertCard.textContent = currentAlerts + (Math.random() > 0.5 ? 1 : -1);
+                showNotification('Dashboard updated with latest procurement data');
+            }
+        }, 15000);
+
+        console.log('✨ Personalized Dashboard Demo Loaded Successfully!');
+        console.log('🎯 Key Features Demonstrated:');
+        console.log('   • Personalized landing page with role-based content');
+        console.log('   • Frequently ordered products with quick reorder');
+        console.log('   • Budget and contract visibility');
+        console.log('   • Role-based shortcuts and quick actions');
+        console.log('   • Real-time notifications and updates');
+    </script>
+</body>
+</html>

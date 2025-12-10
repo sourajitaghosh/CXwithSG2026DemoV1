@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Product Recommendations Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .product-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .current-product {
+            border-left: 5px solid #4ecdc4;
+        }
+
+        .recommendations {
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-card.selected {
+            border-color: #4ecdc4;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .product-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .product-icon {
+            font-size: 2em;
+        }
+
+        .product-info h3 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .product-card.selected .product-price {
+            color: #fff;
+        }
+
+        .product-features {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        .product-features li {
+            padding: 3px 0;
+            opacity: 0.8;
+        }
+
+        .product-features li:before {
+            content: "✓ ";
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .product-card.selected .product-features li:before {
+            color: #fff;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #ffd93d, #ff6b6b);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .recommendation-card {
+            opacity: 0;
+            transform: translateX(30px);
+            animation: slideIn 0.6s ease forwards;
+        }
+
+        .recommendation-card:nth-child(2) { animation-delay: 0.1s; }
+        .recommendation-card:nth-child(3) { animation-delay: 0.2s; }
+        .recommendation-card:nth-child(4) { animation-delay: 0.3s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .cart-summary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .cart-summary h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .total-price {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            padding: 0 30px 30px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+        }
+
+        .kpi-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .demo-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .reason-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .demo-controls {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                justify-content: center;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Product Recommendations</h1>
+            <p>Intelligent procurement suggestions powered by machine learning</p>
+        </div>
+
+        <div class="main-content">
+            <div class="product-section current-product">
+                <h2 class="section-title">
+                    🛍️ Current Selection
+                </h2>
+                <div id="currentProduct" class="product-card selected">
+                    <div class="product-header">
+                        <div class="product-icon">🧤</div>
+                        <div class="product-info">
+                            <h3>Industrial Safety Gloves</h3>
+                            <div class="product-price">$24.99</div>
+                        </div>
+                    </div>
+                    <ul class="product-features">
+                        <li>Cut-resistant Level 5</li>
+                        <li>Nitrile coated palm</li>
+                        <li>Breathable design</li>
+                        <li>CE certified</li>
+                    </ul>
+                    <div class="reason-badge">Added to cart</div>
+                </div>
+            </div>
+
+            <div class="product-section recommendations">
+                <h2 class="section-title">
+                    🎯 AI Recommendations
+                    <span class="ai-badge">POWERED BY AI</span>
+                </h2>
+                <div id="recommendationsContainer">
+                    <!-- Recommendations will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="cart-summary">
+            <h3>🛒 Your Enhanced Basket</h3>
+            <div id="cartItems" class="cart-items">
+                <div class="cart-item">Safety Gloves</div>
+            </div>
+            <div id="totalPrice" class="total-price">$24.99</div>
+            <button class="btn btn-secondary" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+
+        <div class="kpi-section">
+            <div class="kpi-card">
+                <div id="basketSize" class="kpi-value">1</div>
+                <div class="kpi-label">Items in Basket</div>
+            </div>
+            <div class="kpi-card">
+                <div id="basketValue" class="kpi-value">$25</div>
+                <div class="kpi-label">Basket Value</div>
+            </div>
+            <div class="kpi-card">
+                <div id="aiSuggestions" class="kpi-value">3</div>
+                <div class="kpi-label">AI Suggestions</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-controls">
+        <button class="btn" onclick="resetDemo()">🔄 Reset Demo</button>
+        <button class="btn btn-secondary" onclick="generateNewRecommendations()">✨ New AI Analysis</button>
+    </div>
+
+    <div id="notification" class="notification">
+        AI analyzing your selection...
+    </div>
+
+    <script>
+        // Product database
+        const products = {
+            gloves: {
+                icon: '🧤',
+                name: 'Industrial Safety Gloves',
+                price: 24.99,
+                features: ['Cut-resistant Level 5', 'Nitrile coated palm', 'Breathable design', 'CE certified']
+            },
+            glasses: {
+                icon: '🥽',
+                name: 'Safety Glasses',
+                price: 18.99,
+                features: ['UV protection', 'Anti-fog coating', 'Impact resistant', 'Adjustable temples']
+            },
+            premiumGloves: {
+                icon: '🧤',
+                name: 'Premium Cut-Resistant Gloves',
+                price: 39.99,
+                features: ['Level 5+ cut resistance', 'Touchscreen compatible', 'Extended cuff', 'Premium materials']
+            },
+            firstAid: {
+                icon: '🏥',
+                name: 'First Aid Kit',
+                price: 29.99,
+                features: ['50-piece kit', 'Compact design', 'Industry compliant', 'Wall mountable']
+            },
+            hardHat: {
+                icon: '⛑️',
+                name: 'Safety Hard Hat',
+                price: 34.99,
+                features: ['ANSI certified', 'Ratchet suspension', 'Accessory slots', 'High visibility']
+            },
+            vest: {
+                icon: '🦺',
+                name: 'High-Vis Safety Vest',
+                price: 22.99,
+                features: ['Class 2 visibility', 'Breathable mesh', 'Multiple pockets', 'Machine washable']
+            }
+        };
+
+        let cart = ['gloves'];
+        let currentRecommendations = [];
+        let basketSize = 1;
+        let basketValue = 24.99;
+
+        // AI recommendation logic
+        function generateRecommendations(currentItem) {
+            const recommendationSets = {
+                gloves: [
+                    { product: 'glasses', reason: 'Frequently bought together', confidence: 92 },
+                    { product: 'premiumGloves', reason: 'Upgrade suggestion', confidence: 88 },
+                    { product: 'firstAid', reason: 'Safety category match', confidence: 85 }
+                ],
+                glasses: [
+                    { product: 'gloves', reason: 'Safety equipment bundle', confidence: 90 },
+                    { product: 'hardHat', reason: 'Complete PPE set', confidence: 87 },
+                    { product: 'vest', reason: 'Industry pattern', confidence: 83 }
+                ]
+            };
+
+            return recommendationSets[currentItem] || [];
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function createRecommendationCard(recommendation, index) {
+            const product = products[recommendation.product];
+            return `
+                <div class="product-card recommendation-card" style="animation-delay: ${index * 0.1}s">
+                    <div class="product-header">
+                        <div class="product-icon">${product.icon}</div>
+                        <div class="product-info">
+                            <h3>${product.name}</h3>
+                            <div class="product-price">$${product.price}</div>
+                        </div>
+                    </div>
+                    <ul class="product-features">
+                        ${product.features.map(feature => `<li>${feature}</li>`).join('')}
+                    </ul>
+                    <div class="reason-badge">${recommendation.reason} (${recommendation.confidence}% match)</div>
+                    <button class="btn" onclick="addToCart('${recommendation.product}')">Add to Cart</button>
+                </div>
+            `;
+        }
+
+        function updateRecommendations() {
+            showNotification('🤖 AI analyzing purchase patterns...');
+            
+            setTimeout(() => {
+                const recommendations = generateRecommendations('gloves');
+                currentRecommendations = recommendations;
+                
+                const container = document.getElementById('recommendationsContainer');
+                container.innerHTML = recommendations.map((rec, index) => 
+                    createRecommendationCard(rec, index)
+                ).join('');
+                
+                document.getElementById('aiSuggestions').textContent = recommendations.length;
+                showNotification('✨ Smart recommendations generated!');
+            }, 1500);
+        }
+
+        function addToCart(productKey) {
+            const product = products[productKey];
+            cart.push(productKey);
+            basketSize++;
+            basketValue += product.price;
+            
+            // Update UI
+            updateCartDisplay();
+            updateKPIs();
+            
+            showNotification(`${product.name} added to cart!`);
+            
+            // Generate new recommendations based on updated cart
+            setTimeout(() => {
+                generateNewRecommendations();
+            }, 1000);
+        }
+
+        function updateCartDisplay() {
+            const cartContainer = document.getElementById('cartItems');
+            cartContainer.innerHTML = cart.map(item => 
+                `<div class="cart-item">${products[item].name}</div>`
+            ).join('');
+            
+            document.getElementById('totalPrice').textContent = `$${basketValue.toFixed(2)}`;
+        }
+
+        function updateKPIs() {
+            document.getElementById('basketSize').textContent = basketSize;
+            document.getElementById('basketValue').textContent = `$${Math.round(basketValue)}`;
+        }
+
+        function generateNewRecommendations() {
+            showNotification('🔄 Updating AI recommendations...');
+            
+            setTimeout(() => {
+                const lastItem = cart[cart.length - 1];
+                const recommendations = generateRecommendations(lastItem);
+                
+                // Filter out items already in cart
+                const filteredRecs = recommendations.filter(rec => !cart.includes(rec.product));
+                
+                if (filteredRecs.length > 0) {
+                    currentRecommendations = filteredRecs;
+                    
+                    const container = document.getElementById('recommendationsContainer');
+                    container.innerHTML = filteredRecs.map((rec, index) => 
+                        createRecommendationCard(rec, index)
+                    ).join('');
+                    
+                    document.getElementById('aiSuggestions').textContent = filteredRecs.length;
+                    showNotification('🎯 Recommendations updated based on your selections!');
+                } else {
+                    document.getElementById('recommendationsContainer').innerHTML = 
+                        '<div class="product-card"><h3>🎉 Great selection!</h3><p>You have a comprehensive safety kit. Ready to checkout?</p></div>';
+                    showNotification('✅ Perfect! Your basket is optimized.');
+                }
+            }, 1500);
+        }
+
+        function resetDemo() {
+            cart = ['gloves'];
+            basketSize = 1;
+            basketValue = 24.99;
+            
+            updateCartDisplay();
+            updateKPIs();
+            updateRecommendations();
+            
+            showNotification('🔄 Demo reset - AI analyzing fresh...');
+        }
+
+        function checkout() {
+            showNotification('🛒 Proceeding to checkout with enhanced basket!');
+            
+            // Simulate checkout process
+            setTimeout(() => {
+                const increase = ((basketValue - 24.99) / 24.99 * 100).toFixed(0);
+                if (increase > 0) {
+                    showNotification(`🎉 Basket value increased by ${increase}% thanks to AI recommendations!`);
+                } else {
+                    showNotification('🎉 Checkout completed successfully!');
+                }
+            }, 2000);
+        }
+
+        // Initialize the demo
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRecommendations();
+            showNotification('🚀 AI recommendation engine activated!');
+        });
+    </script>
+</body>
+</html>

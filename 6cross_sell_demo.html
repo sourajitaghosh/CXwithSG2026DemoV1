@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Cross-Sell Checkout Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .demo-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .product-catalog {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .cart-section {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border-color: #ff6b6b;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #00cec9, #55a3ff);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 206, 201, 0.4);
+        }
+
+        .cart {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .item-price {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-left: 20px;
+        }
+
+        .cross-sell-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #ff6b6b;
+        }
+
+        .cross-sell-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .cross-sell-title::before {
+            content: '🎯';
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .recommendation {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .recommendation:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .recommendation-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-name {
+            font-weight: bold;
+            color: #2c3e50;
+            flex: 1;
+        }
+
+        .recommendation-price {
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 0 15px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .recommendation-reason {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .add-recommendation {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .add-recommendation:hover {
+            transform: scale(1.05);
+        }
+
+        .cart-total {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(45deg, #00cec9, #55a3ff);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 206, 201, 0.4);
+        }
+
+        .analytics-panel {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .kpi-metric {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #00cec9, #55a3ff);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 AI-Powered Cross-Sell Demo</h1>
+            <p>Experience personalized recommendations that boost your average order value</p>
+        </div>
+
+        <div class="demo-content">
+            <div class="product-catalog">
+                <h2 class="section-title">Equipment Catalog</h2>
+                <div class="product-grid">
+                    <div class="product-card" onclick="addToCart('drill', 'Professional Drill Kit', 299.99)">
+                        <div class="product-image">🔧</div>
+                        <div class="product-name">Professional Drill Kit</div>
+                        <div class="product-price">$299.99</div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                    <div class="product-card" onclick="addToCart('saw', 'Circular Saw Pro', 449.99)">
+                        <div class="product-image">⚡</div>
+                        <div class="product-name">Circular Saw Pro</div>
+                        <div class="product-price">$449.99</div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                    <div class="product-card" onclick="addToCart('welder', 'MIG Welder 200A', 899.99)">
+                        <div class="product-image">🔥</div>
+                        <div class="product-name">MIG Welder 200A</div>
+                        <div class="product-price">$899.99</div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                    <div class="product-card" onclick="addToCart('grinder', 'Angle Grinder Set', 199.99)">
+                        <div class="product-image">💫</div>
+                        <div class="product-name">Angle Grinder Set</div>
+                        <div class="product-price">$199.99</div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-section">
+                <h2 class="section-title">Smart Shopping Cart</h2>
+                
+                <div class="cart">
+                    <div id="cart-items">
+                        <p style="text-align: center; color: #666; padding: 20px;">Your cart is empty. Add products to see AI recommendations!</p>
+                    </div>
+                </div>
+
+                <div id="cross-sell-section" class="cross-sell-section" style="display: none;">
+                    <div class="cross-sell-title">AI Recommendations for You</div>
+                    <div id="recommendations"></div>
+                </div>
+
+                <div class="cart-total">
+                    <div class="total-label">Total Amount</div>
+                    <div class="total-amount" id="total-amount">$0.00</div>
+                    <button class="checkout-btn" onclick="checkout()">Complete Purchase</button>
+                </div>
+
+                <div class="analytics-panel">
+                    <h3>📊 Live KPIs</h3>
+                    <div>Average Order Value: <span class="kpi-metric" id="aov">$0.00</span></div>
+                    <div>Cross-sell Success Rate: <span class="kpi-metric" id="cross-sell-rate">0%</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let cart = [];
+        let totalRevenue = 0;
+        let totalOrders = 0;
+        let crossSellSuccess = 0;
+        let crossSellAttempts = 0;
+
+        const crossSellData = {
+            drill: [
+                { id: 'drill-training', name: 'Advanced Drilling Training Course', price: 199.99, reason: '87% of drill buyers also purchase training' },
+                { id: 'drill-warranty', name: '3-Year Extended Warranty', price: 89.99, reason: 'Protect your investment with comprehensive coverage' },
+                { id: 'drill-bits', name: 'Professional Drill Bit Set', price: 49.99, reason: 'Complete your toolkit with premium bits' }
+            ],
+            saw: [
+                { id: 'saw-safety', name: 'Safety Equipment Bundle', price: 149.99, reason: 'Safety first! Popular with 92% of saw buyers' },
+                { id: 'saw-training', name: 'Circular Saw Mastery Course', price: 249.99, reason: 'Master advanced techniques and safety protocols' },
+                { id: 'saw-blades', name: 'Premium Blade Collection', price: 79.99, reason: 'Specialized blades for every material' }
+            ],
+            welder: [
+                { id: 'welder-training', name: 'Professional Welding Certification', price: 599.99, reason: 'Get certified and boost your career prospects' },
+                { id: 'welder-warranty', name: '5-Year Premium Warranty', price: 299.99, reason: 'Industrial-grade protection for your investment' },
+                { id: 'welder-consumables', name: 'Welding Consumables Kit', price: 129.99, reason: 'Essential supplies for continuous operation' }
+            ],
+            grinder: [
+                { id: 'grinder-discs', name: 'Grinding Disc Variety Pack', price: 39.99, reason: 'Different discs for every grinding job' },
+                { id: 'grinder-safety', name: 'Grinder Safety Kit', price: 69.99, reason: 'Protection gear recommended by professionals' },
+                { id: 'grinder-training', name: 'Grinding Techniques Workshop', price: 149.99, reason: 'Learn professional grinding techniques' }
+            ]
+        };
+
+        function addToCart(productId, name, price) {
+            cart.push({ id: productId, name, price });
+            updateCartDisplay();
+            showCrossSellRecommendations(productId);
+            showNotification(`${name} added to cart!`);
+            updateKPIs();
+        }
+
+        function addRecommendation(recId, name, price) {
+            cart.push({ id: recId, name, price, isCrossSell: true });
+            updateCartDisplay();
+            showNotification(`${name} added! Great choice!`);
+            crossSellSuccess++;
+            updateKPIs();
+            
+            // Remove the added recommendation from display
+            document.querySelector(`[data-rec-id="${recId}"]`).style.display = 'none';
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const totalAmount = document.getElementById('total-amount');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Your cart is empty. Add products to see AI recommendations!</p>';
+                totalAmount.textContent = '$0.00';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                html += `
+                    <div class="cart-item ${item.isCrossSell ? 'pulse' : ''}">
+                        <div class="item-info">
+                            <div class="item-name">${item.name} ${item.isCrossSell ? '✨' : ''}</div>
+                        </div>
+                        <div class="item-price">$${item.price.toFixed(2)}</div>
+                    </div>
+                `;
+                total += item.price;
+            });
+
+            cartItems.innerHTML = html;
+            totalAmount.textContent = `$${total.toFixed(2)}`;
+        }
+
+        function showCrossSellRecommendations(productId) {
+            const crossSellSection = document.getElementById('cross-sell-section');
+            const recommendationsDiv = document.getElementById('recommendations');
+            
+            const recommendations = crossSellData[productId];
+            if (!recommendations) return;
+
+            crossSellAttempts += recommendations.length;
+            
+            let html = '';
+            recommendations.forEach(rec => {
+                html += `
+                    <div class="recommendation" data-rec-id="${rec.id}">
+                        <div class="recommendation-header">
+                            <span class="recommendation-name">${rec.name}</span>
+                            <span class="recommendation-price">$${rec.price.toFixed(2)}</span>
+                            <span class="ai-badge">AI Pick</span>
+                        </div>
+                        <div class="recommendation-reason">${rec.reason}</div>
+                        <button class="add-recommendation" onclick="addRecommendation('${rec.id}', '${rec.name}', ${rec.price})">
+                            Add to Bundle
+                        </button>
+                    </div>
+                `;
+            });
+
+            recommendationsDiv.innerHTML = html;
+            crossSellSection.style.display = 'block';
+            
+            setTimeout(() => {
+                crossSellSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Please add items to your cart first!');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            totalRevenue += total;
+            totalOrders++;
+            
+            showNotification(`Order completed! Total: $${total.toFixed(2)}`);
+            
+            // Reset cart
+            cart = [];
+            updateCartDisplay();
+            document.getElementById('cross-sell-section').style.display = 'none';
+            updateKPIs();
+        }
+
+        function updateKPIs() {
+            const aov = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+            const crossSellRate = crossSellAttempts > 0 ? (crossSellSuccess / crossSellAttempts) * 100 : 0;
+            
+            document.getElementById('aov').textContent = `$${aov.toFixed(2)}`;
+            document.getElementById('cross-sell-rate').textContent = `${crossSellRate.toFixed(1)}%`;
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Demo auto-start with sample data
+        setTimeout(() => {
+            showNotification('Welcome! Try adding products to see AI recommendations in action!');
+        }, 1000);
+    </script>
+</body>
+</html>

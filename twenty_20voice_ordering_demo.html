@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice-Activated Ordering - Warehouse Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.1) 15deg, transparent 30deg);
+            animation: rotate 20s linear infinite;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1em;
+        }
+
+        .main-content {
+            padding: 30px 20px;
+        }
+
+        .voice-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #ff9a9e, #fecfef);
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px rgba(255, 154, 158, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(255, 154, 158, 0.6);
+        }
+
+        .voice-button.listening {
+            animation: pulse 1.5s ease-in-out infinite;
+            background: linear-gradient(145deg, #a8edea, #fed6e3);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 154, 158, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(255, 154, 158, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 154, 158, 0);
+            }
+        }
+
+        .mic-icon {
+            font-size: 2.5em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .status-display {
+            text-align: center;
+            margin-bottom: 30px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-text {
+            font-size: 1.1em;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .cart-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .cart-title {
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .cart-count {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .item-info {
+            flex-grow: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .item-details {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .item-price {
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(86, 171, 47, 0.4);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .demo-controls {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .demo-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .suggestions {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .suggestion-chip {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        .wave-animation {
+            display: inline-block;
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.5); }
+        }
+
+        .success-animation {
+            color: #4CAF50;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>🎤 Warehouse Pro</h1>
+                <div class="subtitle">Voice-Activated Ordering</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <button class="voice-button" id="voiceButton">
+                <div class="mic-icon">🎙️</div>
+            </button>
+
+            <div class="status-display">
+                <div class="status-text" id="statusText">
+                    Tap the microphone to start voice ordering
+                </div>
+            </div>
+
+            <div class="cart-section">
+                <div class="cart-header">
+                    <div class="cart-title">🛒 Current Order</div>
+                    <div class="cart-count" id="cartCount">0</div>
+                </div>
+                <div id="cartItems">
+                    <div style="text-align: center; opacity: 0.6; padding: 20px;">
+                        Your cart is empty. Use voice commands to add items!
+                    </div>
+                </div>
+            </div>
+
+            <button class="checkout-btn" id="checkoutBtn" disabled>
+                Complete Order 🚀
+            </button>
+
+            <div class="suggestions">
+                <div style="margin-bottom: 15px; font-size: 1.1em; font-weight: 600;">💡 Try saying:</div>
+                <div class="suggestion-chip" onclick="simulateVoiceCommand('Reorder last month\'s gloves')">
+                    "Reorder last month's gloves"
+                </div>
+                <div class="suggestion-chip" onclick="simulateVoiceCommand('Add 50 safety helmets')">
+                    "Add 50 safety helmets"
+                </div>
+                <div class="suggestion-chip" onclick="simulateVoiceCommand('Show my cart')">
+                    "Show my cart"
+                </div>
+                <div class="suggestion-chip" onclick="simulateVoiceCommand('Checkout now')">
+                    "Checkout now"
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+            <div style="margin-bottom: 15px; font-weight: 600;">🎭 Demo Controls</div>
+            <button class="demo-btn" onclick="resetDemo()">Reset Demo</button>
+            <button class="demo-btn" onclick="runFullDemo()">Run Full Demo</button>
+        </div>
+    </div>
+
+    <script>
+        let isListening = false;
+        let cart = [];
+        let currentStep = 0;
+
+        const voiceButton = document.getElementById('voiceButton');
+        const statusText = document.getElementById('statusText');
+        const cartCount = document.getElementById('cartCount');
+        const cartItems = document.getElementById('cartItems');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        // Sample inventory for voice recognition
+        const inventory = {
+            'gloves': { name: 'Safety Gloves', price: 12.99, category: 'PPE' },
+            'safety gloves': { name: 'Safety Gloves', price: 12.99, category: 'PPE' },
+            'helmets': { name: 'Safety Helmets', price: 45.00, category: 'PPE' },
+            'safety helmets': { name: 'Safety Helmets', price: 45.00, category: 'PPE' },
+            'boots': { name: 'Steel Toe Boots', price: 89.99, category: 'PPE' },
+            'steel toe boots': { name: 'Steel Toe Boots', price: 89.99, category: 'PPE' },
+            'vests': { name: 'High-Vis Vests', price: 25.50, category: 'PPE' },
+            'high vis vests': { name: 'High-Vis Vests', price: 25.50, category: 'PPE' }
+        };
+
+        voiceButton.addEventListener('click', toggleVoiceListening);
+        checkoutBtn.addEventListener('click', processCheckout);
+
+        function toggleVoiceListening() {
+            if (isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+
+        function startListening() {
+            isListening = true;
+            voiceButton.classList.add('listening');
+            updateStatus('🎧 Listening... Speak your command', true);
+            
+            // Simulate listening for 3 seconds
+            setTimeout(() => {
+                if (isListening) {
+                    stopListening();
+                    updateStatus('⏳ Processing your request...', false);
+                    
+                    // Simulate processing
+                    setTimeout(() => {
+                        updateStatus('❌ No command detected. Try again!', false);
+                    }, 1500);
+                }
+            }, 3000);
+        }
+
+        function stopListening() {
+            isListening = false;
+            voiceButton.classList.remove('listening');
+        }
+
+        function simulateVoiceCommand(command) {
+            if (isListening) {
+                stopListening();
+            }
+            
+            startListening();
+            updateStatus(`🎧 Heard: "${command}"`, true);
+            
+            setTimeout(() => {
+                stopListening();
+                processVoiceCommand(command);
+            }, 2000);
+        }
+
+        function processVoiceCommand(command) {
+            const lowerCommand = command.toLowerCase();
+            
+            updateStatus('🤖 Processing command...', false);
+            
+            setTimeout(() => {
+                if (lowerCommand.includes('reorder') && lowerCommand.includes('gloves')) {
+                    reorderLastMonthGloves();
+                } else if (lowerCommand.includes('add') && lowerCommand.includes('helmet')) {
+                    addHelmetsTCart(lowerCommand);
+                } else if (lowerCommand.includes('show') && lowerCommand.includes('cart')) {
+                    showCart();
+                } else if (lowerCommand.includes('checkout')) {
+                    processCheckout();
+                } else {
+                    // Try to parse generic add commands
+                    parseGenericAddCommand(lowerCommand);
+                }
+            }, 1500);
+        }
+
+        function reorderLastMonthGloves() {
+            const item = {
+                id: Date.now(),
+                name: 'Safety Gloves',
+                quantity: 24,
+                price: 12.99,
+                details: 'Size M/L - Previous order from Jan 2025'
+            };
+            
+            addToCart(item);
+            updateStatus('✅ Added 24 Safety Gloves from last month\'s order!', false);
+            speakResponse('I\'ve added 24 safety gloves from your January order to your cart.');
+        }
+
+        function addHelmetsTCart(command) {
+            const quantityMatch = command.match(/(\d+)/);
+            const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 10;
+            
+            const item = {
+                id: Date.now(),
+                name: 'Safety Helmets',
+                quantity: quantity,
+                price: 45.00,
+                details: 'ANSI Z89.1 Certified'
+            };
+            
+            addToCart(item);
+            updateStatus(`✅ Added ${quantity} Safety Helmets to your cart!`, false);
+            speakResponse(`I've added ${quantity} safety helmets to your cart.`);
+        }
+
+        function parseGenericAddCommand(command) {
+            // Look for quantity
+            const quantityMatch = command.match(/(\d+)/);
+            const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 1;
+            
+            // Look for item in inventory
+            let foundItem = null;
+            for (const key in inventory) {
+                if (command.includes(key)) {
+                    foundItem = inventory[key];
+                    break;
+                }
+            }
+            
+            if (foundItem) {
+                const item = {
+                    id: Date.now(),
+                    name: foundItem.name,
+                    quantity: quantity,
+                    price: foundItem.price,
+                    details: foundItem.category
+                };
+                
+                addToCart(item);
+                updateStatus(`✅ Added ${quantity} ${foundItem.name} to your cart!`, false);
+                speakResponse(`I've added ${quantity} ${foundItem.name} to your cart.`);
+            } else {
+                updateStatus('❌ Item not found in inventory. Try a different product.', false);
+                speakResponse('Sorry, I couldn\'t find that item in our inventory.');
+            }
+        }
+
+        function showCart() {
+            if (cart.length === 0) {
+                updateStatus('🛒 Your cart is empty', false);
+                speakResponse('Your cart is currently empty.');
+            } else {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                updateStatus(`🛒 You have ${cart.length} items totaling $${total.toFixed(2)}`, false);
+                speakResponse(`You have ${cart.length} different items in your cart with a total of $${total.toFixed(2)}`);
+            }
+        }
+
+        function addToCart(item) {
+            cart.push(item);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            cartCount.textContent = cart.length;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div style="text-align: center; opacity: 0.6; padding: 20px;">
+                        Your cart is empty. Use voice commands to add items!
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div class="item-info">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-details">Qty: ${item.quantity} • ${item.details}</div>
+                        </div>
+                        <div class="item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+                    </div>
+                `).join('');
+                checkoutBtn.disabled = false;
+            }
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) return;
+            
+            updateStatus('💳 Processing checkout...', false);
+            checkoutBtn.disabled = true;
+            
+            setTimeout(() => {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                updateStatus(`🎉 Order completed! Total: $${total.toFixed(2)}`, false);
+                speakResponse(`Your order has been completed successfully. Total amount is $${total.toFixed(2)}. Thank you for your business!`);
+                
+                // Clear cart after successful checkout
+                setTimeout(() => {
+                    cart = [];
+                    updateCartDisplay();
+                    updateStatus('Ready for your next order!', false);
+                }, 3000);
+            }, 2000);
+        }
+
+        function updateStatus(message, isListening) {
+            statusText.innerHTML = isListening ? 
+                `${message} <span class="wave-animation">📶</span>` : 
+                message;
+        }
+
+        function speakResponse(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function resetDemo() {
+            cart = [];
+            updateCartDisplay();
+            updateStatus('Demo reset! Tap the microphone to start voice ordering', false);
+            stopListening();
+        }
+
+        function runFullDemo() {
+            resetDemo();
+            updateStatus('🎭 Running full demo sequence...', false);
+            
+            const demoCommands = [
+                { command: "Reorder last month's gloves", delay: 2000 },
+                { command: "Add 10 safety helmets", delay: 6000 },
+                { command: "Show my cart", delay: 10000 },
+                { command: "Checkout now", delay: 13000 }
+            ];
+            
+            demoCommands.forEach((demo, index) => {
+                setTimeout(() => {
+                    simulateVoiceCommand(demo.command);
+                }, demo.delay);
+            });
+        }
+
+        // Initialize
+        updateCartDisplay();
+    </script>
+</body>
+</html>

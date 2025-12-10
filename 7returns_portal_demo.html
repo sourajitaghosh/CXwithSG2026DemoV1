@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartReturns Portal - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .demo-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .demo-title {
+            color: #667eea;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .demo-subtitle {
+            text-align: center;
+            color: #666;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .portal-interface {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .portal-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 2rem;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .portal-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><radialGradient id="a"><stop offset="20%" stop-color="%23fff" stop-opacity="0.1"/><stop offset="100%" stop-color="%23fff" stop-opacity="0"/></radialGradient></defs><circle cx="10" cy="10" r="8" fill="url(%23a)"/><circle cx="30" cy="10" r="8" fill="url(%23a)"/><circle cx="50" cy="10" r="8" fill="url(%23a)"/><circle cx="70" cy="10" r="8" fill="url(%23a)"/><circle cx="90" cy="10" r="8" fill="url(%23a)"/></svg>') repeat;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .portal-logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .portal-tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .step-container {
+            padding: 2rem;
+            display: none;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-radius: 15px;
+            color: #333;
+        }
+
+        .step-number {
+            background: white;
+            color: #ff6b9d;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 20px;
+            height: 8px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 20px;
+            width: 0%;
+            transition: width 0.8s ease;
+        }
+
+        .item-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(252, 182, 159, 0.3);
+        }
+
+        .item-card.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 0.25rem;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #cce7ff;
+            color: #0066cc;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid #28a745;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-icon {
+            color: #28a745;
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item.completed {
+            opacity: 1;
+            border-left: 4px solid #28a745;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+
+        .timeline-item.completed::before {
+            background: #28a745;
+            box-shadow: 0 0 0 3px #28a745;
+        }
+
+        .control-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .control-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover, .control-btn.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .demo-info {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .demo-info h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .demo-info p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+
+        .kpi-display {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .kpi-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-label {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatParticle 8s linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+    
+    <div class="demo-header">
+        <div class="demo-title">🔄 Self-Service Returns & Exchanges Portal</div>
+        <div class="demo-subtitle">Interactive Demo - Transforming Returns Management</div>
+    </div>
+
+    <div class="container">
+        <div class="demo-info">
+            <h3>✨ Demo Overview</h3>
+            <p>Experience how our intelligent portal automates the entire returns process - from initiation to completion. Watch as damaged items are seamlessly processed with automated pickup scheduling, real-time tracking, and instant credit processing.</p>
+        </div>
+
+        <div class="portal-interface">
+            <div class="portal-header">
+                <div class="portal-logo">📦 SmartReturns Portal</div>
+                <div class="portal-tagline">Effortless Returns & Exchanges in Seconds</div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Step 1: Login & Item Selection -->
+            <div class="step-container active" id="step1">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Select Item for Return</div>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem; color: #666;">Choose the item you'd like to return or exchange from your recent orders:</p>
+                
+                <div class="item-card" onclick="selectItem(this)">
+                    <h4 style="color: #333; margin-bottom: 0.5rem;">🖥️ Dell Monitor 27" - Model DM2745</h4>
+                    <p style="color: #666; font-size: 0.9rem;">Order #12345 • Delivered March 15, 2025</p>
+                    <p style="color: #666; font-size: 0.9rem;">Status: Damaged during delivery</p>
+                </div>
+                
+                <div class="item-card" onclick="selectItem(this)">
+                    <h4 style="color: #333; margin-bottom: 0.5rem;">⌨️ Wireless Keyboard Set</h4>
+                    <p style="color: #666; font-size: 0.9rem;">Order #12346 • Delivered March 20, 2025</p>
+                    <p style="color: #666; font-size: 0.9rem;">Status: Wrong model received</p>
+                </div>
+                
+                <div class="item-card" onclick="selectItem(this)">
+                    <h4 style="color: #333; margin-bottom: 0.5rem;">🪑 Office Chair - ErgoMax Pro</h4>
+                    <p style="color: #666; font-size: 0.9rem;">Order #12347 • Delivered March 18, 2025</p>
+                    <p style="color: #666; font-size: 0.9rem;">Status: Defective hydraulics</p>
+                </div>
+                
+                <button class="btn" onclick="nextStep()" id="continueBtn" style="opacity: 0.5; cursor: not-allowed;" disabled>Continue to Return Details</button>
+            </div>
+
+            <!-- Step 2: Return Details -->
+            <div class="step-container" id="step2">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Return Details & Reason</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Return Reason</label>
+                    <select class="form-select" id="returnReason">
+                        <option value="">Select reason...</option>
+                        <option value="damaged">Item arrived damaged</option>
+                        <option value="defective">Product defective</option>
+                        <option value="wrong">Wrong item received</option>
+                        <option value="quality">Quality issues</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Additional Details</label>
+                    <textarea class="form-textarea" placeholder="Please describe the issue in detail..." rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Return Type</label>
+                    <select class="form-select">
+                        <option value="refund">Full Refund</option>
+                        <option value="exchange">Exchange for Same Item</option>
+                        <option value="different">Exchange for Different Item</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="nextStep()">Submit Return Request</button>
+            </div>
+
+            <!-- Step 3: Pickup Scheduling -->
+            <div class="step-container" id="step3">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Automated Pickup Scheduling</div>
+                </div>
+                
+                <p style="color: #28a745; font-weight: 600; margin-bottom: 1rem;">✅ Return request submitted successfully!</p>
+                
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                    <p style="margin-bottom: 0.5rem;"><strong>🚚 Pickup automatically scheduled:</strong></p>
+                    <p style="color: #666;">Date: Tomorrow, April 1st, 2025</p>
+                    <p style="color: #666;">Time: 2:00 PM - 4:00 PM</p>
+                    <p style="color: #666;">Location: Your registered address</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Special Instructions (Optional)</label>
+                    <textarea class="form-textarea" placeholder="Any special pickup instructions..." rows="3"></textarea>
+                </div>
+                
+                <button class="btn" onclick="nextStep()">Confirm Pickup Schedule</button>
+            </div>
+
+            <!-- Step 4: Replacement & Processing -->
+            <div class="step-container" id="step4">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Processing & Replacement</div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #d4f1c5 0%, #c8e8f5 100%); padding: 1.5rem; border-radius: 15px; margin-bottom: 1.5rem;">
+                    <h4 style="color: #333; margin-bottom: 1rem;">🔄 Automated Processing Started</h4>
+                    <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="margin-right: 0.5rem;">📦</span>
+                        <span>Replacement item located in inventory</span>
+                        <span class="status-indicator status-completed" style="margin-left: auto;">✓ Complete</span>
+                    </div>
+                    <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="margin-right: 0.5rem;">🚛</span>
+                        <span>Replacement shipment initiated</span>
+                        <span class="status-indicator status-processing" style="margin-left: auto;">⏳ Processing</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="margin-right: 0.5rem;">💳</span>
+                        <span>Credit processing prepared</span>
+                        <span class="status-indicator status-pending" style="margin-left: auto;">⏱️ Pending</span>
+                    </div>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 1rem; border-radius: 10px; border-left: 4px solid #ffc107;">
+                    <p><strong>📧 Email Confirmation:</strong> Sent to your registered email</p>
+                    <p><strong>📱 SMS Update:</strong> Sent to your registered phone</p>
+                    <p><strong>🔗 Tracking Link:</strong> Available in your dashboard</p>
+                </div>
+                
+                <button class="btn" onclick="nextStep()">View Processing Status</button>
+            </div>
+
+            <!-- Step 5: Completion & Tracking -->
+            <div class="step-container" id="step5">
+                <div class="step-header">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Completion & Status Tracking</div>
+                </div>
+                
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <h4>Return Request Submitted</h4>
+                        <p>March 30, 2025 at 10:15 AM</p>
+                    </div>
+                    <div class="timeline-item completed">
+                        <h4>Pickup Scheduled</h4>
+                        <p>Automatically scheduled for April 1st, 2025</p>
+                    </div>
+                    <div class="timeline-item completed">
+                        <h4>Replacement Processed</h4>
+                        <p>New item shipped - Tracking #TRK789456123</p>
+                    </div>
+                    <div class="timeline-item completed">
+                        <h4>Credit Issued</h4>
+                        <p>$299.99 credited to your account</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h4>Item Pickup</h4>
+                        <p>Scheduled for tomorrow, 2:00-4:00 PM</p>
+                    </div>
+                </div>
+                
+                <div class="kpi-display">
+                    <div class="kpi-value" id="cycleTime">2.5</div>
+                    <div class="kpi-label">Hours - Return Cycle Time</div>
+                    <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                        📊 67% faster than traditional returns process
+                    </p>
+                </div>
+                
+                <button class="btn btn-success" onclick="resetDemo()">🔄 Start New Demo</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div class="control-btn active" onclick="goToStep(1)">Login</div>
+        <div class="control-btn" onclick="goToStep(2)">Details</div>
+        <div class="control-btn" onclick="goToStep(3)">Pickup</div>
+        <div class="control-btn" onclick="goToStep(4)">Process</div>
+        <div class="control-btn" onclick="goToStep(5)">Complete</div>
+    </div>
+
+    <div class="notification" id="notification">
+        <span class="notification-icon">✅</span>
+        <div>
+            <strong>Success!</strong><br>
+            <span id="notificationText">Process completed successfully</span>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let selectedItem = null;
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + 'vw';
+                    particle.style.width = particle.style.height = (Math.random() * 10 + 5) + 'px';
+                    particle.style.animationDelay = Math.random() * 8 + 's';
+                    particle.style.animationDuration = (Math.random() * 3 + 8) + 's';
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 11000);
+                }, i * 400);
+            }
+        }
+
+        // Show notification
+        function showNotification(text) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = text;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Select item function
+        function selectItem(element) {
+            // Remove previous selection
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select current item
+            element.classList.add('selected');
+            selectedItem = element;
+            
+            // Enable continue button
+            const continueBtn = document.getElementById('continueBtn');
+            continueBtn.style.opacity = '1';
+            continueBtn.style.cursor = 'pointer';
+            continueBtn.disabled = false;
+            
+            showNotification('Item selected for return');
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Go to specific step
+        function goToStep(step) {
+            // Hide current step
+            document.querySelector('.step-container.active').classList.remove('active');
+            
+            // Show new step
+            document.getElementById('step' + step).classList.add('active');
+            
+            // Update current step
+            currentStep = step;
+            updateProgress();
+            
+            // Update control panel
+            document.querySelectorAll('.control-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === step);
+            });
+            
+            // Add specific animations for certain steps
+            if (step === 4) {
+                setTimeout(() => {
+                    animateProcessingStep();
+                }, 500);
+            }
+            
+            if (step === 5) {
+                setTimeout(() => {
+                    animateCompletionStep();
+                }, 500);
+            }
+        }
+
+        // Next step function
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                // Add specific validations and notifications
+                switch(currentStep) {
+                    case 1:
+                        if (!selectedItem) {
+                            showNotification('Please select an item first');
+                            return;
+                        }
+                        showNotification('Moving to return details');
+                        break;
+                    case 2:
+                        showNotification('Return request submitted');
+                        break;
+                    case 3:
+                        showNotification('Pickup confirmed');
+                        break;
+                    case 4:
+                        showNotification('Processing initiated');
+                        break;
+                }
+                
+                setTimeout(() => {
+                    goToStep(currentStep + 1);
+                }, 600);
+            }
+        }
+
+        // Animate processing step
+        function animateProcessingStep() {
+            const statusElements = document.querySelectorAll('#step4 .status-indicator');
+            
+            setTimeout(() => {
+                statusElements[1].className = 'status-indicator status-completed';
+                statusElements[1].innerHTML = '✓ Complete';
+                showNotification('Replacement shipped');
+            }, 1500);
+            
+            setTimeout(() => {
+                statusElements[2].className = 'status-indicator status-completed';
+                statusElements[2].innerHTML = '✓ Complete';
+                showNotification('Credit processed');
+            }, 3000);
+        }
+
+        // Animate completion step
+        function animateCompletionStep() {
+            const timelineItems = document.querySelectorAll('#step5 .timeline-item');
+            timelineItems.forEach((item, index) => {
+                if (index < 4) {
+                    setTimeout(() => {
+                        item.classList.add('completed');
+                    }, index * 300);
+                }
+            });
+            
+            // Animate KPI counter
+            setTimeout(() => {
+                animateCounter();
+            }, 1500);
+        }
+
+        // Animate counter
+        function animateCounter() {
+            const counter = document.getElementById('cycleTime');
+            let start = 48;
+            const end = 2.5;
+            const duration = 2000;
+            const increment = (start - end) / (duration / 50);
+            
+            const timer = setInterval(() => {
+                start -= increment;
+                if (start <= end) {
+                    counter.textContent = end;
+                    clearInterval(timer);
+                    showNotification('KPI improvement achieved!');
+                } else {
+                    counter.textContent = start.toFixed(1);
+                }
+            }, 50);
+        }
+
+        // Reset demo
+        function resetDemo() {
+            currentStep = 1;
+            selectedItem = null;
+            
+            // Reset item selections
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Reset continue button
+            const continueBtn = document.getElementById('continueBtn');
+            continueBtn.style.opacity = '0.5';
+            continueBtn.style.cursor = 'not-allowed';
+            continueBtn.disabled = true;
+            
+            // Reset form fields
+            document.querySelectorAll('input, select, textarea').forEach(field => {
+                field.value = '';
+            });
+            
+            // Reset timeline
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                item.classList.remove('completed');
+            });
+            
+            // Reset processing status
+            const statusElements = document.querySelectorAll('#step4 .status-indicator');
+            if (statusElements.length >= 3) {
+                statusElements[1].className = 'status-indicator status-processing';
+                statusElements[1].innerHTML = '⏳ Processing';
+                statusElements[2].className = 'status-indicator status-pending';
+                statusElements[2].innerHTML = '⏱️ Pending';
+            }
+            
+            // Reset KPI counter
+            document.getElementById('cycleTime').textContent = '48.0';
+            
+            // Go back to step 1
+            goToStep(1);
+            
+            showNotification('Demo reset - Ready to start again!');
+        }
+
+        // Initialize demo
+        function initializeDemo() {
+            updateProgress();
+            createParticles();
+            
+            // Continue creating particles periodically
+            setInterval(createParticles, 8000);
+            
+            // Add some initial excitement
+            setTimeout(() => {
+                showNotification('Welcome to the SmartReturns Portal Demo!');
+            }, 1000);
+        }
+
+        // Start demo when page loads
+        window.addEventListener('load', initializeDemo);
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' && currentStep < totalSteps) {
+                nextStep();
+            } else if (e.key === 'ArrowLeft' && currentStep > 1) {
+                goToStep(currentStep - 1);
+            } else if (e.key === 'r' || e.key === 'R') {
+                resetDemo();
+            }
+        });
+
+        // Add form interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-fill return reason when item is selected
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    setTimeout(() => {
+                        const returnReasonSelect = document.getElementById('returnReason');
+                        if (returnReasonSelect) {
+                            if (this.textContent.includes('Damaged during delivery')) {
+                                returnReasonSelect.value = 'damaged';
+                            } else if (this.textContent.includes('Wrong model received')) {
+                                returnReasonSelect.value = 'wrong';
+                            } else if (this.textContent.includes('Defective hydraulics')) {
+                                returnReasonSelect.value = 'defective';
+                            }
+                        }
+                    }, 100);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

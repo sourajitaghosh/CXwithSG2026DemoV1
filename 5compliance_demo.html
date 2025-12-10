@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Compliance Tracking Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            animation: fadeInDown 1s ease;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            animation: slideInUp 0.8s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .product-catalog {
+            grid-column: span 2;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .product-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-item:hover {
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .product-item.compliance-required {
+            border-left: 5px solid #e53e3e;
+        }
+
+        .product-item.compliance-certified {
+            border-left: 5px solid #38a169;
+        }
+
+        .compliance-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .badge-required {
+            background: #e53e3e;
+            animation: pulse 2s infinite;
+        }
+
+        .badge-certified {
+            background: #38a169;
+        }
+
+        .order-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .compliance-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .compliance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 10px;
+            border-left: 4px solid #38a169;
+            transition: all 0.3s ease;
+        }
+
+        .compliance-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .compliance-item.expiring {
+            border-left-color: #ed8936;
+            background: linear-gradient(90deg, #fffbf0 0%, #fef5e7 100%);
+        }
+
+        .compliance-item.expired {
+            border-left-color: #e53e3e;
+            background: linear-gradient(90deg, #fff5f5 0%, #fed7d7 100%);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .status-active {
+            background: #38a169;
+            box-shadow: 0 0 10px rgba(56, 161, 105, 0.5);
+        }
+
+        .status-expiring {
+            background: #ed8936;
+            box-shadow: 0 0 10px rgba(237, 137, 54, 0.5);
+        }
+
+        .status-expired {
+            background: #e53e3e;
+            box-shadow: 0 0 10px rgba(229, 62, 62, 0.5);
+        }
+
+        .audit-trail {
+            background: rgba(255,255,255,0.98);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: slideInLeft 0.8s ease;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            animation: fadeIn 1s ease;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -38px;
+            top: 25px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .export-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .export-btn {
+            background: linear-gradient(45deg, #38a169, #2f855a);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(56, 161, 105, 0.3);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(56, 161, 105, 0.4);
+        }
+
+        .alert-banner {
+            background: linear-gradient(45deg, #ed8936, #dd6b20);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            animation: slideInDown 0.8s ease;
+        }
+
+        .kpi-section {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 30px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .kpi-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 600px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px) scale(0.8); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .product-catalog {
+                grid-column: span 1;
+            }
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Digital Compliance Tracking Portal</h1>
+            <p>Streamlined compliance management for safety-critical operations</p>
+        </div>
+
+        <div class="alert-banner">
+            ⚠️ 3 certifications expiring within 30 days - Action required!
+        </div>
+
+        <div class="dashboard">
+            <div class="card product-catalog">
+                <h2><span class="icon"></span>Compliance-Required Products</h2>
+                <div class="product-grid">
+                    <div class="product-item compliance-required" onclick="orderProduct('Safety Helmets')">
+                        <div class="compliance-badge badge-required">COMPLIANCE REQUIRED</div>
+                        <h3>Industrial Safety Helmets</h3>
+                        <p>ANSI Z89.1 certified hard hats for construction sites</p>
+                        <p><strong>Cert Status:</strong> Expires 03/15/2025</p>
+                        <button class="order-btn">Order with Compliance Docs</button>
+                    </div>
+                    <div class="product-item compliance-certified" onclick="orderProduct('Fire Extinguishers')">
+                        <div class="compliance-badge badge-certified">CERTIFIED</div>
+                        <h3>Fire Extinguishers</h3>
+                        <p>UL Listed Class ABC fire extinguishers</p>
+                        <p><strong>Cert Status:</strong> Valid until 12/20/2025</p>
+                        <button class="order-btn">Order with Compliance Docs</button>
+                    </div>
+                    <div class="product-item compliance-required" onclick="orderProduct('Safety Harnesses')">
+                        <div class="compliance-badge badge-required">COMPLIANCE REQUIRED</div>
+                        <h3>Fall Protection Harnesses</h3>
+                        <p>OSHA compliant full-body safety harnesses</p>
+                        <p><strong>Cert Status:</strong> Expires 01/30/2025</p>
+                        <button class="order-btn">Order with Compliance Docs</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><span class="icon"></span>Active Certifications</h2>
+                <div class="compliance-list">
+                    <div class="compliance-item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="status-dot status-active"></div>
+                            <div>
+                                <strong>OSHA Safety Training</strong><br>
+                                <small>Valid: 08/15/2024 - 08/15/2025</small>
+                            </div>
+                        </div>
+                        <button onclick="viewCertificate('OSHA')">View Cert</button>
+                    </div>
+                    <div class="compliance-item expiring">
+                        <div style="display: flex; align-items: center;">
+                            <div class="status-dot status-expiring"></div>
+                            <div>
+                                <strong>ISO 45001 Certification</strong><br>
+                                <small>Expires: 09/30/2025</small>
+                            </div>
+                        </div>
+                        <button onclick="renewCertificate('ISO')">Renew</button>
+                    </div>
+                    <div class="compliance-item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="status-dot status-active"></div>
+                            <div>
+                                <strong>Fire Safety Inspection</strong><br>
+                                <small>Valid: 06/01/2024 - 06/01/2025</small>
+                            </div>
+                        </div>
+                        <button onclick="viewCertificate('Fire')">View Cert</button>
+                    </div>
+                    <div class="compliance-item expired">
+                        <div style="display: flex; align-items: center;">
+                            <div class="status-dot status-expired"></div>
+                            <div>
+                                <strong>Equipment Calibration</strong><br>
+                                <small>Expired: 07/15/2025</small>
+                            </div>
+                        </div>
+                        <button onclick="renewCertificate('Equipment')">Urgent Renewal</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="audit-trail">
+            <h2><span class="icon"></span>Digital Audit Trail</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>Product Order Compliance Check</strong> - Today, 2:30 PM<br>
+                    Safety helmets ordered with ANSI Z89.1 certification automatically attached
+                </div>
+                <div class="timeline-item">
+                    <strong>Certificate Renewal Alert</strong> - Yesterday, 9:00 AM<br>
+                    ISO 45001 certification expiration notice sent to compliance team
+                </div>
+                <div class="timeline-item">
+                    <strong>Regulatory Update Sync</strong> - Aug 29, 4:15 PM<br>
+                    OSHA standards updated in system, affected products flagged
+                </div>
+                <div class="timeline-item">
+                    <strong>Audit Report Generated</strong> - Aug 28, 1:00 PM<br>
+                    Q3 compliance summary exported for external auditor review
+                </div>
+            </div>
+        </div>
+
+        <div class="export-section">
+            <h2>Compliance Reporting</h2>
+            <button class="export-btn" onclick="exportCompliance('pdf')">📄 Export PDF Report</button>
+            <button class="export-btn" onclick="exportCompliance('excel')">📊 Export Excel Data</button>
+            <button class="export-btn" onclick="exportCompliance('audit')">🔍 Generate Audit Package</button>
+        </div>
+
+        <div class="kpi-section">
+            <div class="kpi-value">98.5%</div>
+            <h3>Audit Readiness Score</h3>
+            <p>Compliance risk reduced through digital traceability and automated monitoring</p>
+        </div>
+    </div>
+
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Order Confirmation</h2>
+            <div id="orderDetails"></div>
+            <p>✅ Compliance documents automatically attached</p>
+            <p>📧 Audit trail updated in real-time</p>
+            <p>⚠️ Expiration alerts scheduled</p>
+            <button class="order-btn" onclick="confirmOrder()">Confirm Order</button>
+        </div>
+    </div>
+
+    <script>
+        function orderProduct(productName) {
+            document.getElementById('orderDetails').innerHTML = `
+                <h3>${productName}</h3>
+                <p>This order includes:</p>
+                <ul style="margin: 20px 0; padding-left: 20px;">
+                    <li>Product specifications and safety data sheets</li>
+                    <li>Compliance certifications (automatically attached)</li>
+                    <li>Installation and maintenance guidelines</li>
+                    <li>Regulatory compliance documentation</li>
+                </ul>
+            `;
+            document.getElementById('orderModal').style.display = 'block';
+        }
+
+        function confirmOrder() {
+            alert('✅ Order confirmed! Compliance documents stored in portal.\n📊 Audit trail updated.\n⏰ Expiration alerts scheduled.');
+            closeModal();
+            
+            // Add new timeline entry
+            const timeline = document.querySelector('.timeline');
+            const newEntry = document.createElement('div');
+            newEntry.className = 'timeline-item';
+            newEntry.innerHTML = `<strong>New Compliance Order</strong> - Just now<br>Order processed with automated compliance documentation`;
+            timeline.insertBefore(newEntry, timeline.firstChild);
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function viewCertificate(type) {
+            alert(`📋 Viewing ${type} certificate\n\nDigital certificate with blockchain verification displayed.\nAll compliance details and renewal schedules available.`);
+        }
+
+        function renewCertificate(type) {
+            alert(`🔄 ${type} renewal process initiated\n\nRenewal request sent to compliance team.\nAutomated reminders scheduled.\nAudit trail updated.`);
+        }
+
+        function exportCompliance(format) {
+            const messages = {
+                'pdf': '📄 PDF compliance report generated!\n\nIncludes: All active certifications, audit trail, renewal schedules',
+                'excel': '📊 Excel data export complete!\n\nSpreadsheet includes: Product compliance matrix, expiration tracking, cost analysis',
+                'audit': '🔍 Audit package prepared!\n\nComplete compliance history ready for regulatory review'
+            };
+            
+            alert(messages[format]);
+            
+            // Simulate file download
+            setTimeout(() => {
+                alert('📥 File downloaded successfully!');
+            }, 1000);
+        }
+
+        // Auto-refresh compliance status
+        setInterval(() => {
+            const dots = document.querySelectorAll('.status-dot.status-active');
+            dots.forEach(dot => {
+                dot.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    dot.style.transform = 'scale(1)';
+                }, 200);
+            });
+        }, 5000);
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Add floating particles effect
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.style.cssText = `
+                position: fixed;
+                width: 4px;
+                height: 4px;
+                background: rgba(255,255,255,0.6);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: -1;
+                animation: float 6s linear infinite;
+            `;
+            
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDelay = Math.random() * 6 + 's';
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 6000);
+        }
+
+        // Add CSS for particle animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+                10% { opacity: 1; }
+                90% { opacity: 1; }
+                100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Create particles periodically
+        setInterval(createParticle, 2000);
+    </script>
+</body>
+</html>

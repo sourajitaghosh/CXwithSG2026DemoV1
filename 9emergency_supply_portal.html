@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Supply Portal - Industrial Solutions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .emergency-badge {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .emergency-banner {
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.3);
+        }
+
+        .banner-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .banner-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .products-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .product-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-color: #4ecdc4;
+        }
+
+        .product-card.eligible {
+            border-color: #2ecc71;
+            background: linear-gradient(135deg, #a8e6cf 0%, #88d8a3 100%);
+        }
+
+        .product-card.selected {
+            border-color: #3498db;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .selected .product-details {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .delivery-time {
+            background: #ff9ff3;
+            color: #333;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .eligible .delivery-time {
+            background: #27ae60;
+            color: white;
+        }
+
+        .selected .delivery-time {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .emergency-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .tracking-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-summary {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            background: #ecf0f1;
+            height: 8px;
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #00b894, #00a085);
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .status-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #bdc3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-icon {
+            background: linear-gradient(45deg, #00b894, #00a085);
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-icon {
+            background: #27ae60;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            text-align: center;
+            color: #666;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-emergency {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-emergency:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-track {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-track:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .crisis-timer {
+            background: linear-gradient(45deg, #ff7675, #fd79a8);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .timer-display {
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .alert-box {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .alert-box.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🏭 Industrial Supply Portal</div>
+        <div class="emergency-badge">🚨 Emergency Mode Active</div>
+    </div>
+
+    <div class="container">
+        <div class="emergency-banner">
+            <div class="banner-title">⚡ Emergency Supply Ordering</div>
+            <div class="banner-subtitle">Facility breakdown detected - Rush delivery available for critical supplies</div>
+        </div>
+
+        <div class="main-content">
+            <div class="products-section">
+                <h2 class="section-title">🎯 Available Supplies</h2>
+                
+                <div class="crisis-timer">
+                    <div>⏱️ Crisis Response Timer</div>
+                    <div class="timer-display" id="timer">00:00:00</div>
+                </div>
+
+                <div class="product-card eligible" onclick="selectProduct(this, 'Hydraulic Pump Assembly')">
+                    <div class="emergency-tag">RUSH</div>
+                    <div class="product-name">🔧 Hydraulic Pump Assembly</div>
+                    <div class="product-details">Model: HP-2500X | Critical Component</div>
+                    <div class="delivery-time">⚡ 4 Hour Delivery</div>
+                </div>
+
+                <div class="product-card eligible" onclick="selectProduct(this, 'Emergency Valve Kit')">
+                    <div class="emergency-tag">RUSH</div>
+                    <div class="product-name">⚙️ Emergency Valve Kit</div>
+                    <div class="product-details">Contains: 12 valves, gaskets, tools</div>
+                    <div class="delivery-time">⚡ 2 Hour Delivery</div>
+                </div>
+
+                <div class="product-card" onclick="selectProduct(this, 'Standard Bearings')">
+                    <div class="product-name">⚪ Standard Bearings Set</div>
+                    <div class="product-details">SKF Premium Grade</div>
+                    <div class="delivery-time">📦 2 Day Delivery</div>
+                </div>
+
+                <div class="product-card eligible" onclick="selectProduct(this, 'Power Cable Assembly')">
+                    <div class="emergency-tag">RUSH</div>
+                    <div class="product-name">🔌 Power Cable Assembly</div>
+                    <div class="product-details">500V Industrial Grade - 50ft</div>
+                    <div class="delivery-time">⚡ 6 Hour Delivery</div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-emergency" onclick="placeEmergencyOrder()">🚨 Place Emergency Order</button>
+                </div>
+            </div>
+
+            <div class="tracking-section">
+                <h2 class="section-title">📊 Order Tracking</h2>
+
+                <div class="order-summary" id="orderSummary" style="display: none;">
+                    <h3>Emergency Order #EMG-2025-0831</h3>
+                    <div id="selectedItems">No items selected</div>
+                    <div style="margin-top: 0.5rem; font-weight: bold;">Priority: 🔥 URGENT FULFILLMENT</div>
+                </div>
+
+                <div class="alert-box" id="alertBox">
+                    <strong>🚨 PRIORITY ALERT:</strong> <span id="alertMessage"></span>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="status-steps">
+                    <div class="step" id="step1">
+                        <div class="step-icon">1</div>
+                        <div class="step-label">Order Placed</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-icon">2</div>
+                        <div class="step-label">Priority Queue</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-icon">3</div>
+                        <div class="step-label">Expedited Prep</div>
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="step-icon">4</div>
+                        <div class="step-label">Rush Dispatch</div>
+                    </div>
+                    <div class="step" id="step5">
+                        <div class="step-icon">5</div>
+                        <div class="step-label">Delivered</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem; text-align: center;">
+                    <div style="font-weight: bold; color: #e74c3c;">🚛 Express Courier Assigned</div>
+                    <div style="font-size: 0.9rem; color: #666;">Driver: Mike Johnson | ETA: 2.5 hours</div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-track" onclick="simulateTracking()">📍 Start Live Tracking</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedProducts = [];
+        let trackingActive = false;
+        let currentStep = 0;
+        let startTime = Date.now();
+        let timerInterval;
+
+        // Start crisis timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const hours = Math.floor(elapsed / 3600000);
+                const minutes = Math.floor((elapsed % 3600000) / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                
+                document.getElementById('timer').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function selectProduct(card, productName) {
+            card.classList.toggle('selected');
+            
+            if (card.classList.contains('selected')) {
+                selectedProducts.push(productName);
+            } else {
+                selectedProducts = selectedProducts.filter(p => p !== productName);
+            }
+            
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            const summaryDiv = document.getElementById('orderSummary');
+            const itemsDiv = document.getElementById('selectedItems');
+            
+            if (selectedProducts.length > 0) {
+                summaryDiv.style.display = 'block';
+                itemsDiv.innerHTML = selectedProducts.map(product => 
+                    `<div>✅ ${product}</div>`
+                ).join('');
+            } else {
+                summaryDiv.style.display = 'none';
+                itemsDiv.innerHTML = 'No items selected';
+            }
+        }
+
+        function showAlert(message) {
+            const alertBox = document.getElementById('alertBox');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alertMessage.textContent = message;
+            alertBox.classList.add('show');
+            
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 5000);
+        }
+
+        function placeEmergencyOrder() {
+            if (selectedProducts.length === 0) {
+                showAlert('Please select at least one item for emergency ordering.');
+                return;
+            }
+            
+            showAlert('Emergency order placed! Warehouse prioritizing fulfillment...');
+            
+            // Reset and start tracking
+            currentStep = 0;
+            updateStep(1);
+            
+            setTimeout(() => {
+                showAlert('Order fast-tracked to priority fulfillment queue!');
+                updateStep(2);
+            }, 2000);
+        }
+
+        function simulateTracking() {
+            if (trackingActive) return;
+            
+            trackingActive = true;
+            showAlert('Live tracking activated - Updates every 30 seconds');
+            
+            const intervals = [3000, 5000, 7000, 6000]; // Different timing for each step
+            
+            intervals.forEach((delay, index) => {
+                setTimeout(() => {
+                    updateStep(index + 2);
+                    
+                    const messages = [
+                        'Items located and pulled from priority inventory',
+                        'Expedited packaging complete - Priority courier notified',
+                        'Package loaded for emergency delivery - GPS tracking active',
+                        '🎉 DELIVERED! Crisis response complete!'
+                    ];
+                    
+                    showAlert(messages[index]);
+                    
+                    if (index === intervals.length - 1) {
+                        clearInterval(timerInterval);
+                    }
+                }, delay);
+            });
+        }
+
+        function updateStep(stepNumber) {
+            // Mark previous steps as completed
+            for (let i = 1; i < stepNumber; i++) {
+                document.getElementById(`step${i}`).classList.remove('active');
+                document.getElementById(`step${i}`).classList.add('completed');
+            }
+            
+            // Mark current step as active
+            if (stepNumber <= 5) {
+                document.getElementById(`step${stepNumber}`).classList.add('active');
+                
+                // Update progress bar
+                const progress = (stepNumber - 1) * 25;
+                document.getElementById('progressFill').style.width = progress + '%';
+            }
+            
+            currentStep = stepNumber;
+        }
+
+        // Initialize timer on page load
+        window.onload = function() {
+            startTimer();
+            showAlert('Emergency portal activated - Rush delivery available for critical items!');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Inventory Assurance - Live Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 30px rgba(255,255,255,0.8); }
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .inventory-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .inventory-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+        }
+        
+        .inventory-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-optimal { background: #d4edda; color: #155724; }
+        .status-low { background: #fff3cd; color: #856404; }
+        .status-critical { background: #f8d7da; color: #721c24; }
+        .status-restocking { background: #cce5ff; color: #004085; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: all 0.5s ease;
+            border-radius: 4px;
+        }
+        
+        .progress-high { background: linear-gradient(90deg, #28a745, #20c997); }
+        .progress-medium { background: linear-gradient(90deg, #ffc107, #fd7e14); }
+        .progress-low { background: linear-gradient(90deg, #dc3545, #e83e8c); }
+        
+        .metrics {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .activity-feed {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s ease;
+        }
+        
+        .activity-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+        
+        .icon-delivery { background: #e3f2fd; color: #1976d2; }
+        .icon-alert { background: #fff3e0; color: #f57c00; }
+        .icon-success { background: #e8f5e8; color: #388e3c; }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-success { background: #28a745; }
+        .notification-warning { background: #ffc107; color: #333; }
+        .notification-info { background: #17a2b8; }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .inventory-grid {
+                grid-template-columns: 1fr;
+            }
+            .control-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Smart Inventory Assurance</h1>
+            <p>Digital + Physical Integration • Real-time Monitoring • Field Operations</p>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h3>📊 System Overview</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #28a745; font-weight: bold;" id="totalItems">24</div>
+                        <div style="color: #666;">Total Items</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #17a2b8; font-weight: bold;" id="activeRoutes">3</div>
+                        <div style="color: #666;">Active Routes</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2em; color: #667eea; font-weight: bold;" id="efficiency">94%</div>
+                        <div style="color: #666;">Efficiency</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🚛 Field Operations</h3>
+                <div id="fieldStatus">
+                    <div style="margin-bottom: 10px;">
+                        <strong>Route Alpha:</strong> <span style="color: #28a745;">✓ Completed</span>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <strong>Route Beta:</strong> <span style="color: #ffc107;">⚡ In Progress</span>
+                    </div>
+                    <div>
+                        <strong>Route Gamma:</strong> <span style="color: #17a2b8;">📍 Scheduled</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <h3 style="margin-bottom: 20px; color: #667eea;">🎮 Demo Controls</h3>
+            <div class="control-buttons">
+                <button class="btn btn-primary" onclick="simulateDelivery()">📦 Simulate Delivery</button>
+                <button class="btn btn-warning" onclick="triggerLowStock()">⚠️ Trigger Low Stock</button>
+                <button class="btn btn-success" onclick="fieldRestock()">🔄 Field Restock</button>
+                <button class="btn btn-danger" onclick="emergencyOrder()">🚨 Emergency Order</button>
+                <button class="btn btn-primary" onclick="iotUpdate()">📡 IoT Update</button>
+            </div>
+        </div>
+        
+        <div class="inventory-grid" id="inventoryGrid">
+            <!-- Inventory items will be populated by JavaScript -->
+        </div>
+        
+        <div class="card">
+            <h3>📝 Live Activity Feed</h3>
+            <div class="activity-feed" id="activityFeed">
+                <!-- Activity items will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script>
+        let inventoryData = [
+            { id: 1, name: "Office Supplies - Pens", current: 85, target: 100, status: "optimal", location: "Building A, Floor 2" },
+            { id: 2, name: "Cleaning Supplies - Paper Towels", current: 45, target: 80, status: "low", location: "Facilities Storage" },
+            { id: 3, name: "Coffee & Snacks", current: 15, target: 60, status: "critical", location: "Break Room" },
+            { id: 4, name: "Safety Equipment - Gloves", current: 120, target: 150, status: "optimal", location: "Warehouse" },
+            { id: 5, name: "IT Supplies - Cables", current: 25, target: 40, status: "restocking", location: "IT Department" },
+            { id: 6, name: "Medical Supplies - First Aid", current: 90, target: 100, status: "optimal", location: "Health Center" }
+        ];
+        
+        let activityLog = [
+            { type: "delivery", message: "Field team delivered office supplies to Building A", time: "2 min ago" },
+            { type: "alert", message: "Low stock alert: Coffee & Snacks below 25%", time: "5 min ago" },
+            { type: "success", message: "IoT sensor detected restocking completion", time: "8 min ago" },
+            { type: "delivery", message: "Route Beta: 3 locations serviced", time: "15 min ago" }
+        ];
+        
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            grid.innerHTML = inventoryData.map(item => {
+                const percentage = (item.current / item.target) * 100;
+                let progressClass = 'progress-high';
+                if (percentage < 30) progressClass = 'progress-low';
+                else if (percentage < 70) progressClass = 'progress-medium';
+                
+                return `
+                    <div class="inventory-item">
+                        <div class="item-header">
+                            <div class="item-name">${item.name}</div>
+                            <div class="status-badge status-${item.status}">${item.status}</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${progressClass}" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="metrics">
+                            <span>Current: ${item.current}</span>
+                            <span>Target: ${item.target}</span>
+                            <span>${Math.round(percentage)}%</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.8em; color: #666;">
+                            📍 ${item.location}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderActivity() {
+            const feed = document.getElementById('activityFeed');
+            feed.innerHTML = activityLog.map(activity => {
+                const iconClass = activity.type === 'delivery' ? 'icon-delivery' : 
+                                 activity.type === 'alert' ? 'icon-alert' : 'icon-success';
+                const icon = activity.type === 'delivery' ? '🚛' : 
+                            activity.type === 'alert' ? '⚠️' : '✅';
+                
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon ${iconClass}">${icon}</div>
+                        <div>
+                            <div style="font-weight: bold;">${activity.message}</div>
+                            <div style="font-size: 0.8em; color: #666;">${activity.time}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification notification-${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        function addActivity(type, message) {
+            activityLog.unshift({ type, message, time: "Just now" });
+            if (activityLog.length > 10) activityLog.pop();
+            renderActivity();
+        }
+        
+        function simulateDelivery() {
+            const randomItem = inventoryData[Math.floor(Math.random() * inventoryData.length)];
+            const delivery = Math.floor(Math.random() * 30) + 10;
+            randomItem.current = Math.min(randomItem.current + delivery, randomItem.target);
+            randomItem.status = randomItem.current >= randomItem.target * 0.8 ? 'optimal' : 
+                               randomItem.current >= randomItem.target * 0.3 ? 'low' : 'critical';
+            
+            addActivity('delivery', `Delivered ${delivery} units of ${randomItem.name}`);
+            showNotification(`✅ Delivery completed: +${delivery} units`, 'success');
+            renderInventory();
+        }
+        
+        function triggerLowStock() {
+            const randomItem = inventoryData[Math.floor(Math.random() * inventoryData.length)];
+            randomItem.current = Math.max(0, randomItem.current - Math.floor(Math.random() * 40) - 20);
+            randomItem.status = randomItem.current < randomItem.target * 0.3 ? 'critical' : 'low';
+            
+            addActivity('alert', `Low stock detected: ${randomItem.name}`);
+            showNotification(`⚠️ Low stock alert triggered`, 'warning');
+            renderInventory();
+        }
+        
+        function fieldRestock() {
+            const lowItems = inventoryData.filter(item => item.status === 'low' || item.status === 'critical');
+            if (lowItems.length > 0) {
+                const item = lowItems[0];
+                item.current = item.target;
+                item.status = 'optimal';
+                
+                addActivity('success', `Field team restocked ${item.name} to full capacity`);
+                showNotification(`🔄 Field restocking completed`, 'success');
+                renderInventory();
+            } else {
+                showNotification(`📦 All items sufficiently stocked`, 'info');
+            }
+        }
+        
+        function emergencyOrder() {
+            const criticalItems = inventoryData.filter(item => item.status === 'critical');
+            if (criticalItems.length > 0) {
+                criticalItems.forEach(item => {
+                    item.status = 'restocking';
+                    setTimeout(() => {
+                        item.current = item.target;
+                        item.status = 'optimal';
+                        renderInventory();
+                    }, 2000);
+                });
+                
+                addActivity('alert', `Emergency order placed for ${criticalItems.length} critical items`);
+                showNotification(`🚨 Emergency order dispatched`, 'warning');
+                renderInventory();
+            } else {
+                showNotification(`✅ No emergency orders needed`, 'info');
+            }
+        }
+        
+        function iotUpdate() {
+            inventoryData.forEach(item => {
+                const consumption = Math.floor(Math.random() * 15) + 1;
+                item.current = Math.max(0, item.current - consumption);
+                
+                const percentage = (item.current / item.target) * 100;
+                if (percentage >= 80) item.status = 'optimal';
+                else if (percentage >= 30) item.status = 'low';
+                else item.status = 'critical';
+            });
+            
+            addActivity('success', 'IoT sensors updated consumption data across all locations');
+            showNotification(`📡 IoT data synchronized`, 'info');
+            renderInventory();
+        }
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            const randomEvents = [
+                () => {
+                    const item = inventoryData[Math.floor(Math.random() * inventoryData.length)];
+                    item.current = Math.max(0, item.current - Math.floor(Math.random() * 5));
+                },
+                () => {
+                    if (Math.random() > 0.7) {
+                        addActivity('success', 'Automated reorder triggered based on usage patterns');
+                    }
+                }
+            ];
+            
+            if (Math.random() > 0.3) {
+                randomEvents[Math.floor(Math.random() * randomEvents.length)]();
+                renderInventory();
+            }
+        }, 5000);
+        
+        // Initialize the demo
+        renderInventory();
+        renderActivity();
+        
+        // Welcome message
+        setTimeout(() => {
+            showNotification('🎉 Smart Inventory Demo Ready!', 'info');
+        }, 1000);
+    </script>
+</body>
+</html>

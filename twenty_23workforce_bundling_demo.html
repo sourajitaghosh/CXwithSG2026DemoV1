@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bundling for Workforce Needs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .panel h2 {
+            color: #4f46e5;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .bundle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .bundle-card {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .bundle-card:hover {
+            transform: scale(1.05);
+            border-color: #4f46e5;
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .bundle-card.selected {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border-color: #3730a3;
+        }
+
+        .bundle-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .bundle-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .bundle-items {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .employee-section {
+            margin-bottom: 20px;
+        }
+
+        .employee-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .employee-list {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .employee-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .employee-item:hover {
+            background: #f3f4f6;
+            border-color: #4f46e5;
+        }
+
+        .employee-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .employee-details {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-assigned {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .tracking-panel {
+            grid-column: 1 / -1;
+        }
+
+        .tracking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .tracking-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .tracking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .order-id {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .kpi-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .employee-input {
+                flex-direction: column;
+            }
+
+            .tracking-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Smart Workforce Bundling System</h1>
+            <p>Streamline seasonal workforce provisioning with intelligent bundle management</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel">
+                <h2><span class="icon">📦</span>Bundle Configuration</h2>
+                <div class="bundle-grid">
+                    <div class="bundle-card" data-bundle="warehouse">
+                        <span class="bundle-icon">🏭</span>
+                        <div class="bundle-name">Warehouse Worker</div>
+                        <div class="bundle-items">Safety vest, hard hat, steel-toe boots, scanner</div>
+                    </div>
+                    <div class="bundle-card" data-bundle="construction">
+                        <span class="bundle-icon">🏗️</span>
+                        <div class="bundle-name">Construction</div>
+                        <div class="bundle-items">Hard hat, gloves, safety harness, tools</div>
+                    </div>
+                    <div class="bundle-card" data-bundle="retail">
+                        <span class="bundle-icon">🛍️</span>
+                        <div class="bundle-name">Retail Associate</div>
+                        <div class="bundle-items">Uniform shirt, name tag, POS training</div>
+                    </div>
+                    <div class="bundle-card" data-bundle="delivery">
+                        <span class="bundle-icon">🚚</span>
+                        <div class="bundle-name">Delivery Driver</div>
+                        <div class="bundle-items">Uniform, GPS device, delivery bag</div>
+                    </div>
+                </div>
+                
+                <div class="employee-section">
+                    <h3>Add New Employee</h3>
+                    <div class="employee-input">
+                        <div class="input-group">
+                            <label>Employee Name</label>
+                            <input type="text" id="employeeName" placeholder="John Doe">
+                        </div>
+                        <div class="input-group">
+                            <label>Site Location</label>
+                            <select id="siteLocation">
+                                <option value="warehouse-a">Warehouse A</option>
+                                <option value="warehouse-b">Warehouse B</option>
+                                <option value="retail-downtown">Downtown Store</option>
+                                <option value="construction-site">Construction Site</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Start Date</label>
+                            <input type="date" id="startDate">
+                        </div>
+                    </div>
+                    <button class="btn" id="addEmployee">
+                        ➕ Add Employee
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2><span class="icon">👥</span>Employee Management</h2>
+                <div class="employee-list" id="employeeList">
+                    <!-- Employees will be added dynamically -->
+                </div>
+                <button class="btn btn-secondary" id="generateOrders">
+                    🚀 Generate All Orders
+                </button>
+            </div>
+
+            <div class="panel tracking-panel">
+                <h2><span class="icon">📊</span>Order Tracking & Delivery Status</h2>
+                <div class="tracking-grid" id="trackingGrid">
+                    <!-- Tracking cards will be added dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-section">
+            <h2 style="text-align: center; color: #4f46e5; margin-bottom: 25px;">📈 Key Performance Indicators</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-value" id="onboardingTime">2.3</div>
+                    <div class="kpi-label">Avg Onboarding Hours</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="totalEmployees">0</div>
+                    <div class="kpi-label">Total Employees</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="activeOrders">0</div>
+                    <div class="kpi-label">Active Orders</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="completionRate">94%</div>
+                    <div class="kpi-label">On-time Delivery</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        class WorkforceBundlingSystem {
+            constructor() {
+                this.selectedBundle = null;
+                this.employees = [];
+                this.orders = [];
+                this.orderIdCounter = 1000;
+                this.init();
+            }
+
+            init() {
+                this.attachEventListeners();
+                this.setDefaultDate();
+                this.updateKPIs();
+            }
+
+            attachEventListeners() {
+                // Bundle selection
+                document.querySelectorAll('.bundle-card').forEach(card => {
+                    card.addEventListener('click', () => this.selectBundle(card));
+                });
+
+                // Add employee
+                document.getElementById('addEmployee').addEventListener('click', () => this.addEmployee());
+
+                // Generate orders
+                document.getElementById('generateOrders').addEventListener('click', () => this.generateAllOrders());
+
+                // Enter key on employee name
+                document.getElementById('employeeName').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.addEmployee();
+                });
+            }
+
+            setDefaultDate() {
+                const today = new Date();
+                document.getElementById('startDate').value = today.toISOString().split('T')[0];
+            }
+
+            selectBundle(card) {
+                // Remove previous selection
+                document.querySelectorAll('.bundle-card').forEach(c => c.classList.remove('selected'));
+                
+                // Add selection to clicked card
+                card.classList.add('selected');
+                this.selectedBundle = card.dataset.bundle;
+                
+                this.showNotification(`Selected ${card.querySelector('.bundle-name').textContent} bundle`);
+            }
+
+            addEmployee() {
+                const name = document.getElementById('employeeName').value.trim();
+                const site = document.getElementById('siteLocation').value;
+                const startDate = document.getElementById('startDate').value;
+
+                if (!name) {
+                    this.showNotification('Please enter employee name', 'error');
+                    return;
+                }
+
+                if (!this.selectedBundle) {
+                    this.showNotification('Please select a bundle first', 'error');
+                    return;
+                }
+
+                const employee = {
+                    id: Date.now(),
+                    name: name,
+                    site: site,
+                    startDate: startDate,
+                    bundle: this.selectedBundle,
+                    status: 'pending'
+                };
+
+                this.employees.push(employee);
+                this.renderEmployees();
+                this.updateKPIs();
+                
+                // Clear form
+                document.getElementById('employeeName').value = '';
+                
+                this.showNotification(`Added ${name} successfully!`);
+            }
+
+            renderEmployees() {
+                const container = document.getElementById('employeeList');
+                container.innerHTML = '';
+
+                this.employees.forEach(employee => {
+                    const div = document.createElement('div');
+                    div.className = 'employee-item';
+                    div.innerHTML = `
+                        <div class="employee-info">
+                            <div class="employee-name">${employee.name}</div>
+                            <div class="employee-details">
+                                ${this.formatBundle(employee.bundle)} • ${this.formatSite(employee.site)} • Starts: ${employee.startDate}
+                            </div>
+                        </div>
+                        <span class="status-badge status-${employee.status}">${this.formatStatus(employee.status)}</span>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            generateAllOrders() {
+                const pendingEmployees = this.employees.filter(emp => emp.status === 'pending');
+                
+                if (pendingEmployees.length === 0) {
+                    this.showNotification('No pending employees to process', 'error');
+                    return;
+                }
+
+                pendingEmployees.forEach(employee => {
+                    const order = {
+                        id: `ORD-${this.orderIdCounter++}`,
+                        employeeId: employee.id,
+                        employeeName: employee.name,
+                        bundle: employee.bundle,
+                        site: employee.site,
+                        status: 'processing',
+                        progress: 25,
+                        estimatedDelivery: this.getEstimatedDelivery(),
+                        items: this.getBundleItems(employee.bundle)
+                    };
+
+                    this.orders.push(order);
+                    employee.status = 'assigned';
+                });
+
+                this.renderEmployees();
+                this.renderTracking();
+                this.updateKPIs();
+                this.simulateOrderProgress();
+                
+                this.showNotification(`Generated ${pendingEmployees.length} orders successfully!`);
+            }
+
+            renderTracking() {
+                const container = document.getElementById('trackingGrid');
+                container.innerHTML = '';
+
+                this.orders.forEach(order => {
+                    const div = document.createElement('div');
+                    div.className = 'tracking-card';
+                    div.innerHTML = `
+                        <div class="tracking-header">
+                            <span class="order-id">${order.id}</span>
+                            <span class="status-badge status-${order.status}">${this.formatStatus(order.status)}</span>
+                        </div>
+                        <div><strong>${order.employeeName}</strong></div>
+                        <div style="font-size: 0.9rem; color: #6b7280; margin-bottom: 10px;">
+                            ${this.formatBundle(order.bundle)} → ${this.formatSite(order.site)}
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${order.progress}%"></div>
+                        </div>
+                        <div style="font-size: 0.85rem; color: #6b7280;">
+                            Progress: ${order.progress}% • ETA: ${order.estimatedDelivery}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #9ca3af; margin-top: 8px;">
+                            Items: ${order.items.join(', ')}
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            simulateOrderProgress() {
+                setInterval(() => {
+                    this.orders.forEach(order => {
+                        if (order.status === 'processing' && order.progress < 100) {
+                            order.progress += Math.random() * 15;
+                            if (order.progress >= 50 && order.status === 'processing') {
+                                order.status = 'shipped';
+                            }
+                            if (order.progress >= 100) {
+                                order.progress = 100;
+                                order.status = 'delivered';
+                                // Update employee status
+                                const employee = this.employees.find(emp => emp.id === order.employeeId);
+                                if (employee) employee.status = 'delivered';
+                            }
+                        }
+                    });
+                    
+                    this.renderTracking();
+                    this.renderEmployees();
+                    this.updateKPIs();
+                }, 3000);
+            }
+
+            updateKPIs() {
+                document.getElementById('totalEmployees').textContent = this.employees.length;
+                document.getElementById('activeOrders').textContent = this.orders.filter(o => o.status !== 'delivered').length;
+                
+                // Simulate improving onboarding time as more employees are added
+                const baseTime = 4.5;
+                const improvement = Math.max(0, this.employees.length * 0.1);
+                const newTime = Math.max(0.5, baseTime - improvement);
+                document.getElementById('onboardingTime').textContent = newTime.toFixed(1);
+            }
+
+            getBundleItems(bundle) {
+                const items = {
+                    warehouse: ['Safety vest', 'Hard hat', 'Steel-toe boots', 'Scanner'],
+                    construction: ['Hard hat', 'Gloves', 'Safety harness', 'Tool belt'],
+                    retail: ['Uniform shirt', 'Name tag', 'POS manual', 'Badge'],
+                    delivery: ['Uniform', 'GPS device', 'Delivery bag', 'ID card']
+                };
+                return items[bundle] || [];
+            }
+
+            getEstimatedDelivery() {
+                const date = new Date();
+                date.setDate(date.getDate() + Math.floor(Math.random() * 3) + 1);
+                return date.toLocaleDateString();
+            }
+
+            formatBundle(bundle) {
+                const names = {
+                    warehouse: 'Warehouse Worker',
+                    construction: 'Construction',
+                    retail: 'Retail Associate',
+                    delivery: 'Delivery Driver'
+                };
+                return names[bundle] || bundle;
+            }
+
+            formatSite(site) {
+                const names = {
+                    'warehouse-a': 'Warehouse A',
+                    'warehouse-b': 'Warehouse B',
+                    'retail-downtown': 'Downtown Store',
+                    'construction-site': 'Construction Site'
+                };
+                return names[site] || site;
+            }
+
+            formatStatus(status) {
+                const names = {
+                    pending: 'Pending',
+                    assigned: 'Bundle Assigned',
+                    processing: 'Processing',
+                    shipped: 'Shipped',
+                    delivered: 'Delivered'
+                };
+                return names[status] || status;
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type === 'error' ? 'error' : ''} show`;
+                
+                if (type === 'error') {
+                    notification.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+                } else {
+                    notification.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                }
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize the system when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new WorkforceBundlingSystem();
+        });
+    </script>
+</body>
+</html>

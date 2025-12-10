@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Solutions CPQ Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/></svg>') repeat;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-circle {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            text-align: center;
+            color: #495057;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card.selected {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f1f8e9 100%);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .equipment .card-icon { background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 100%); }
+        .service .card-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .software .card-icon { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+
+        .pricing-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+
+        .price-row.total {
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .discount {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 10px 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .validation-message {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            color: #2d3436;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .success-animation {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .checkmark {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        .kpi-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .kpi-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: floatShape 15s infinite ease-in-out;
+        }
+
+        @keyframes floatShape {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-shape" style="top: 10%; left: 10%; width: 50px; height: 50px; background: linear-gradient(45deg, #ff6b6b, #ee5a24); border-radius: 50%; animation-delay: 0s;"></div>
+        <div class="floating-shape" style="top: 20%; right: 20%; width: 30px; height: 30px; background: linear-gradient(45deg, #4facfe, #00f2fe); border-radius: 50%; animation-delay: -5s;"></div>
+        <div class="floating-shape" style="bottom: 30%; left: 30%; width: 40px; height: 40px; background: linear-gradient(45deg, #a8edea, #fed6e3); border-radius: 50%; animation-delay: -10s;"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Enterprise Solutions Portal</h1>
+            <p>Configure your complete business solution with intelligent pricing</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-steps">
+                <div class="step active" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Configure Solution</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Pricing & Validation</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Review & Approve</div>
+                </div>
+                <div class="step" id="step4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Order Complete</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Step 1: Configuration -->
+            <div class="section active" id="section1">
+                <h2>Step 1: Configure Your Complete Solution</h2>
+                <p>Select equipment, services, and software to build your custom solution package.</p>
+                
+                <div class="grid">
+                    <div class="card equipment" onclick="selectCard(this, 'equipment')">
+                        <div class="card-header">
+                            <div class="card-icon">🏭</div>
+                            <div>
+                                <h3>Industrial Equipment</h3>
+                                <p>High-performance manufacturing systems</p>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Equipment Model:</label>
+                            <select id="equipmentModel">
+                                <option value="pro-x1">ProX1 - Standard ($45,000)</option>
+                                <option value="pro-x2">ProX2 - Advanced ($75,000)</option>
+                                <option value="pro-x3">ProX3 - Enterprise ($125,000)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity:</label>
+                            <input type="number" id="equipmentQty" value="2" min="1" max="10">
+                        </div>
+                    </div>
+
+                    <div class="card service" onclick="selectCard(this, 'service')">
+                        <div class="card-header">
+                            <div class="card-icon">🔧</div>
+                            <div>
+                                <h3>Maintenance & Support</h3>
+                                <p>Comprehensive service plans</p>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Service Plan:</label>
+                            <select id="servicePlan">
+                                <option value="basic">Basic Support ($2,400/year)</option>
+                                <option value="premium">Premium Support ($4,800/year)</option>
+                                <option value="enterprise">Enterprise Support ($9,600/year)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Contract Length:</label>
+                            <select id="contractLength">
+                                <option value="1">1 Year</option>
+                                <option value="3">3 Years (10% discount)</option>
+                                <option value="5">5 Years (20% discount)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card software" onclick="selectCard(this, 'software')">
+                        <div class="card-header">
+                            <div class="card-icon">💻</div>
+                            <div>
+                                <h3>Software Licenses</h3>
+                                <p>Management and analytics platform</p>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Software Package:</label>
+                            <select id="softwarePackage">
+                                <option value="starter">Starter Edition ($1,200/year)</option>
+                                <option value="professional">Professional ($2,400/year)</option>
+                                <option value="enterprise">Enterprise ($4,800/year)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>User Licenses:</label>
+                            <input type="number" id="userLicenses" value="5" min="1" max="100">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="nextStep()">Continue to Pricing ➡️</button>
+            </div>
+
+            <!-- Step 2: Pricing -->
+            <div class="section" id="section2">
+                <h2>Step 2: Intelligent Pricing & Validation</h2>
+                <p>Our CPQ engine has calculated your custom pricing with applicable discounts and validated compatibility.</p>
+                
+                <div class="validation-message">
+                    ✅ Configuration validated: All components are compatible<br>
+                    ✅ Compliance check passed: Meets regional safety standards<br>
+                    ✅ Inventory confirmed: All items available for immediate delivery
+                </div>
+
+                <div class="pricing-summary">
+                    <h3>💰 Pricing Summary</h3>
+                    <div class="price-row">
+                        <span>Equipment (2x ProX1):</span>
+                        <span>$90,000</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Service Plan (3 Year Premium):</span>
+                        <span>$14,400</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Software Licenses (5 Professional):</span>
+                        <span>$12,000</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Subtotal:</span>
+                        <span>$116,400</span>
+                    </div>
+                    <div class="price-row discount">
+                        <span>Volume Discount (15%):</span>
+                        <span>-$17,460</span>
+                    </div>
+                    <div class="price-row discount">
+                        <span>Contract Discount (10%):</span>
+                        <span>-$1,440</span>
+                    </div>
+                    <div class="price-row total">
+                        <span>Total Price:</span>
+                        <span>$97,500</span>
+                    </div>
+                </div>
+
+                <button class="btn-secondary btn" onclick="prevStep()">⬅️ Back</button>
+                <button class="btn" onclick="nextStep()">Proceed to Checkout ➡️</button>
+            </div>
+
+            <!-- Step 3: Review -->
+            <div class="section" id="section3">
+                <h2>Step 3: Review & Digital Approval</h2>
+                <p>Final review of your solution package before submission to fulfillment systems.</p>
+
+                <div class="grid">
+                    <div class="card">
+                        <h3>📋 Order Summary</h3>
+                        <p><strong>Equipment:</strong> 2x ProX1 Industrial Systems</p>
+                        <p><strong>Service:</strong> 3-Year Premium Support Plan</p>
+                        <p><strong>Software:</strong> 5 Professional User Licenses</p>
+                        <p><strong>Total Value:</strong> $97,500</p>
+                        <p><strong>Est. Delivery:</strong> 2-3 weeks</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>🏢 Billing Information</h3>
+                        <div class="form-group">
+                            <label>Company Name:</label>
+                            <input type="text" value="Regional Operations Corp" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Billing Contact:</label>
+                            <input type="text" value="Sarah Johnson - Operations Director" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Terms:</label>
+                            <select>
+                                <option>Net 30 (Contract Terms)</option>
+                                <option>Credit Card Payment</option>
+                                <option>Wire Transfer</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="validation-message">
+                    📝 Digital Signature Required: This order requires management approval for amounts over $50,000
+                </div>
+
+                <button class="btn-secondary btn" onclick="prevStep()">⬅️ Back</button>
+                <button class="btn" onclick="submitOrder()">Submit Order & Get Approval 🔐</button>
+            </div>
+
+            <!-- Step 4: Success -->
+            <div class="section" id="section4">
+                <div class="success-animation">
+                    <div class="checkmark">✅</div>
+                    <h2>Order Successfully Submitted!</h2>
+                    <p>Your solution package has been routed to fulfillment systems</p>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <h3>📦 Order Details</h3>
+                        <p><strong>Order ID:</strong> SO-2025-08-001247</p>
+                        <p><strong>Status:</strong> In Management Approval</p>
+                        <p><strong>Expected Approval:</strong> 1-2 business days</p>
+                        <p><strong>Fulfillment Start:</strong> Upon approval</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>🔄 Automated Processes</h3>
+                        <p>✅ Routed to ERP system</p>
+                        <p>✅ Service scheduling initiated</p>
+                        <p>✅ Digital contract generated</p>
+                        <p>⏳ Awaiting digital signature</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>📊 Next Steps</h3>
+                        <p>• Management approval notification sent</p>
+                        <p>• Service activation scheduled</p>
+                        <p>• Installation team assignment pending</p>
+                        <p>• Invoice will be generated upon approval</p>
+                    </div>
+                </div>
+
+                <div class="kpi-dashboard">
+                    <div class="kpi-card">
+                        <div class="kpi-value">$97,500</div>
+                        <div class="kpi-label">Deal Value</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">67%</div>
+                        <div class="kpi-label">Margin Improvement</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">8 min</div>
+                        <div class="kpi-label">Configuration Time</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">100%</div>
+                        <div class="kpi-label">Pricing Accuracy</div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="startOver()">🔄 Configure New Solution</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedItems = new Set();
+
+        function selectCard(card, type) {
+            card.classList.toggle('selected');
+            if (card.classList.contains('selected')) {
+                selectedItems.add(type);
+            } else {
+                selectedItems.delete(type);
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 4) {
+                // Hide current section
+                document.getElementById(`section${currentStep}`).classList.remove('active');
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                document.getElementById(`step${currentStep}`).classList.add('completed');
+
+                currentStep++;
+
+                // Show next section
+                document.getElementById(`section${currentStep}`).classList.add('active');
+                document.getElementById(`step${currentStep}`).classList.add('active');
+
+                // Update pricing if moving to step 2
+                if (currentStep === 2) {
+                    updatePricing();
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                // Hide current section
+                document.getElementById(`section${currentStep}`).classList.remove('active');
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+
+                currentStep--;
+
+                // Show previous section
+                document.getElementById(`section${currentStep}`).classList.add('active');
+                document.getElementById(`step${currentStep}`).classList.remove('completed');
+                document.getElementById(`step${currentStep}`).classList.add('active');
+            }
+        }
+
+        function updatePricing() {
+            // This would normally connect to your CPQ engine
+            // For demo purposes, we're using static calculations
+            
+            const equipmentModel = document.getElementById('equipmentModel').value;
+            const equipmentQty = parseInt(document.getElementById('equipmentQty').value);
+            const servicePlan = document.getElementById('servicePlan').value;
+            const contractLength = parseInt(document.getElementById('contractLength').value);
+            const softwarePackage = document.getElementById('softwarePackage').value;
+            const userLicenses = parseInt(document.getElementById('userLicenses').value);
+
+            // Calculate base prices (this would come from your pricing rules engine)
+            let equipmentPrice = 0;
+            switch(equipmentModel) {
+                case 'pro-x1': equipmentPrice = 45000; break;
+                case 'pro-x2': equipmentPrice = 75000; break;
+                case 'pro-x3': equipmentPrice = 125000; break;
+            }
+
+            let servicePrice = 0;
+            switch(servicePlan) {
+                case 'basic': servicePrice = 2400; break;
+                case 'premium': servicePrice = 4800; break;
+                case 'enterprise': servicePrice = 9600; break;
+            }
+
+            let softwarePrice = 0;
+            switch(softwarePackage) {
+                case 'starter': softwarePrice = 1200; break;
+                case 'professional': softwarePrice = 2400; break;
+                case 'enterprise': softwarePrice = 4800; break;
+            }
+
+            // Apply quantities and contract length
+            const totalEquipment = equipmentPrice * equipmentQty;
+            const totalService = servicePrice * contractLength;
+            const totalSoftware = softwarePrice * userLicenses;
+
+            console.log('Pricing calculated:', {
+                equipment: totalEquipment,
+                service: totalService,
+                software: totalSoftware
+            });
+        }
+
+        function submitOrder() {
+            // Simulate order submission
+            setTimeout(() => {
+                nextStep();
+            }, 1000);
+        }
+
+        function startOver() {
+            currentStep = 1;
+            selectedItems.clear();
+            
+            // Reset all steps
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`section${i}`).classList.remove('active');
+                document.getElementById(`step${i}`).classList.remove('active', 'completed');
+            }
+            
+            // Reset to first step
+            document.getElementById('section1').classList.add('active');
+            document.getElementById('step1').classList.add('active');
+            
+            // Clear selections
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Reset form values
+            document.getElementById('equipmentModel').selectedIndex = 0;
+            document.getElementById('equipmentQty').value = 2;
+            document.getElementById('servicePlan').selectedIndex = 1;
+            document.getElementById('contractLength').selectedIndex = 1;
+            document.getElementById('softwarePackage').selectedIndex = 1;
+            document.getElementById('userLicenses').value = 5;
+        }
+
+        // Initialize demo with some default selections
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-select some items for demo purposes
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    selectCard(card, card.classList[1]);
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

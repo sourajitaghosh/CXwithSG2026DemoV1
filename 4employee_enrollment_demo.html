@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Program Enrollment Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.2em;
+        }
+
+        .demo-controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #11d957, #00d4aa);
+            color: white;
+            box-shadow: 0 4px 15px rgba(17, 217, 87, 0.4);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .enrollment-panel, .status-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+
+        .panel-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #4a5568;
+            text-align: center;
+            position: relative;
+        }
+
+        .panel-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .package-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .package-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .package-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .package-card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .package-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(247, 250, 252, 0.8);
+            border-radius: 12px;
+            border-left: 4px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .status-item.active {
+            background: rgba(102, 126, 234, 0.1);
+            border-left-color: #667eea;
+        }
+
+        .status-item.completed {
+            background: rgba(17, 217, 87, 0.1);
+            border-left-color: #11d957;
+        }
+
+        .status-icon {
+            margin-right: 15px;
+            font-size: 1.5em;
+            width: 30px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #11d957, #00d4aa);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(17, 217, 87, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .tracking-code {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-group {
+                justify-content: center;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Employee Program Enrollment Portal</h1>
+            <p class="subtitle">Streamlined onboarding with role-based package assignment</p>
+        </div>
+
+        <div class="demo-controls">
+            <h3 style="margin-bottom: 15px; color: #4a5568;">📋 Demo Controls</h3>
+            <div class="control-group">
+                <button class="btn btn-primary" onclick="startDemo()">▶️ Start Demo</button>
+                <button class="btn btn-secondary" onclick="resetDemo()">🔄 Reset</button>
+                <button class="btn btn-success" onclick="simulateDelivery()">📦 Simulate Delivery</button>
+                <select id="roleSelector" class="form-control" style="width: auto; min-width: 200px;">
+                    <option value="">Select Employee Role</option>
+                    <option value="developer">Software Developer</option>
+                    <option value="sales">Sales Representative</option>
+                    <option value="manager">Team Manager</option>
+                    <option value="intern">Intern</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="enrollment-panel">
+                <h2 class="panel-title">👤 New Employee Enrollment</h2>
+                
+                <div class="form-group">
+                    <label for="employeeName">Employee Name</label>
+                    <input type="text" id="employeeName" class="form-control" placeholder="Enter employee name">
+                </div>
+
+                <div class="form-group">
+                    <label for="employeeRole">Role</label>
+                    <select id="employeeRole" class="form-control">
+                        <option value="">Select role...</option>
+                        <option value="developer">Software Developer</option>
+                        <option value="sales">Sales Representative</option>
+                        <option value="manager">Team Manager</option>
+                        <option value="intern">Intern</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>📦 Recommended Packages</label>
+                    <div class="package-grid" id="packageGrid">
+                        <!-- Packages will be dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <button class="btn btn-primary" onclick="processEnrollment()" style="width: 100%; margin-top: 20px;" id="enrollBtn">
+                    🎯 Process Enrollment
+                </button>
+            </div>
+
+            <div class="status-panel">
+                <h2 class="panel-title">📊 Enrollment Status</h2>
+                
+                <div id="statusList">
+                    <div class="status-item" id="step1">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">HR Login & Setup</div>
+                            <div style="font-size: 0.9em; color: #718096;">Waiting for enrollment initiation</div>
+                        </div>
+                    </div>
+
+                    <div class="status-item" id="step2">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">Role-Based Package Selection</div>
+                            <div style="font-size: 0.9em; color: #718096;">Auto-suggested packages pending</div>
+                        </div>
+                    </div>
+
+                    <div class="status-item" id="step3">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">Enrollment Confirmation</div>
+                            <div style="font-size: 0.9em; color: #718096;">Awaiting confirmation</div>
+                        </div>
+                    </div>
+
+                    <div class="status-item" id="step4">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">Order Processing</div>
+                            <div style="font-size: 0.9em; color: #718096;">Not yet started</div>
+                        </div>
+                    </div>
+
+                    <div class="status-item" id="step5">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">Notifications Sent</div>
+                            <div style="font-size: 0.9em; color: #718096;">Pending enrollment completion</div>
+                        </div>
+                    </div>
+
+                    <div class="status-item" id="step6">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">Delivery Tracking</div>
+                            <div style="font-size: 0.9em; color: #718096;">Awaiting fulfillment</div>
+                        </div>
+                    </div>
+
+                    <div class="status-item" id="step7">
+                        <span class="status-icon">⏳</span>
+                        <div>
+                            <div style="font-weight: 600;">Analytics Integration</div>
+                            <div style="font-size: 0.9em; color: #718096;">Data collection ready</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="trackingInfo" style="margin-top: 20px; display: none;">
+                    <h4 style="color: #4a5568; margin-bottom: 10px;">📍 Tracking Information</h4>
+                    <div class="tracking-code" id="trackingCode">TRK-2025-001</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <div id="notificationText">Notification text</div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let selectedPackages = [];
+        
+        const rolePackages = {
+            developer: [
+                { name: 'Development Kit', icon: '💻', description: 'Laptop, monitor, keyboard' },
+                { name: 'Software Licenses', icon: '🔑', description: 'IDE, development tools' },
+                { name: 'Tech Swag', icon: '👕', description: 'T-shirts, stickers, gear' }
+            ],
+            sales: [
+                { name: 'Sales Toolkit', icon: '📊', description: 'CRM access, presentation tools' },
+                { name: 'Business Cards', icon: '💳', description: 'Professional cards & materials' },
+                { name: 'Corporate Attire', icon: '👔', description: 'Business clothing allowance' }
+            ],
+            manager: [
+                { name: 'Leadership Package', icon: '👑', description: 'Management tools & resources' },
+                { name: 'Office Setup', icon: '🏢', description: 'Premium desk & chair' },
+                { name: 'Executive Kit', icon: '💼', description: 'Briefcase, portfolio, accessories' }
+            ],
+            intern: [
+                { name: 'Learning Materials', icon: '📚', description: 'Books, guides, tutorials' },
+                { name: 'Basic Setup', icon: '🖥️', description: 'Computer & basic supplies' },
+                { name: 'Welcome Package', icon: '🎁', description: 'Company swag & handbook' }
+            ]
+        };
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progressBar').style.width = percentage + '%';
+        }
+
+        function updateStatus(stepNum, status) {
+            const step = document.getElementById(`step${stepNum}`);
+            const icon = step.querySelector('.status-icon');
+            const description = step.querySelector('div div:last-child');
+            
+            step.classList.remove('active', 'completed');
+            
+            if (status === 'active') {
+                step.classList.add('active');
+                icon.textContent = '🔄';
+                description.textContent = 'In progress...';
+                step.classList.add('pulse');
+            } else if (status === 'completed') {
+                step.classList.add('completed');
+                icon.textContent = '✅';
+                description.textContent = 'Completed successfully';
+                step.classList.remove('pulse');
+            }
+        }
+
+        function populatePackages(role) {
+            const packageGrid = document.getElementById('packageGrid');
+            packageGrid.innerHTML = '';
+            
+            if (!role || !rolePackages[role]) return;
+            
+            rolePackages[role].forEach((pkg, index) => {
+                const packageCard = document.createElement('div');
+                packageCard.className = 'package-card';
+                packageCard.innerHTML = `
+                    <span class="package-icon">${pkg.icon}</span>
+                    <div style="font-weight: 600; margin-bottom: 5px;">${pkg.name}</div>
+                    <div style="font-size: 0.8em; color: #666;">${pkg.description}</div>
+                `;
+                
+                packageCard.addEventListener('click', () => togglePackage(packageCard, pkg.name));
+                packageGrid.appendChild(packageCard);
+                
+                // Auto-select all packages for demo
+                setTimeout(() => {
+                    packageCard.click();
+                }, 300 + index * 100);
+            });
+        }
+
+        function togglePackage(card, packageName) {
+            card.classList.toggle('selected');
+            
+            if (card.classList.contains('selected')) {
+                if (!selectedPackages.includes(packageName)) {
+                    selectedPackages.push(packageName);
+                }
+            } else {
+                selectedPackages = selectedPackages.filter(pkg => pkg !== packageName);
+            }
+            
+            updateProgress(Math.min((selectedPackages.length / 3) * 50, 50));
+        }
+
+        function startDemo() {
+            resetDemo();
+            showNotification('🚀 Starting enrollment demo...');
+            
+            // Auto-fill form for demo
+            setTimeout(() => {
+                document.getElementById('employeeName').value = 'Alex Johnson';
+                document.getElementById('employeeRole').value = 'developer';
+                document.getElementById('startDate').value = '2025-09-15';
+                
+                populatePackages('developer');
+                updateStatus(1, 'completed');
+                updateStatus(2, 'active');
+                updateProgress(25);
+                
+                showNotification('✨ Role-based packages auto-suggested!');
+            }, 1000);
+        }
+
+        function resetDemo() {
+            currentStep = 0;
+            selectedPackages = [];
+            
+            // Reset form
+            document.getElementById('employeeName').value = '';
+            document.getElementById('employeeRole').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('packageGrid').innerHTML = '';
+            
+            // Reset status
+            for (let i = 1; i <= 7; i++) {
+                const step = document.getElementById(`step${i}`);
+                step.classList.remove('active', 'completed', 'pulse');
+                step.querySelector('.status-icon').textContent = '⏳';
+                const descriptions = [
+                    'Waiting for enrollment initiation',
+                    'Auto-suggested packages pending',
+                    'Awaiting confirmation',
+                    'Not yet started',
+                    'Pending enrollment completion',
+                    'Awaiting fulfillment',
+                    'Data collection ready'
+                ];
+                step.querySelector('div div:last-child').textContent = descriptions[i-1];
+            }
+            
+            updateProgress(0);
+            document.getElementById('trackingInfo').style.display = 'none';
+            
+            showNotification('🔄 Demo reset successfully');
+        }
+
+        function processEnrollment() {
+            if (!document.getElementById('employeeName').value || 
+                !document.getElementById('employeeRole').value ||
+                selectedPackages.length === 0) {
+                showNotification('⚠️ Please fill all required fields and select packages');
+                return;
+            }
+            
+            showNotification('🎯 Processing enrollment...');
+            
+            // Simulate enrollment process
+            const steps = [
+                () => { updateStatus(2, 'completed'); updateStatus(3, 'active'); updateProgress(40); },
+                () => { updateStatus(3, 'completed'); updateStatus(4, 'active'); updateProgress(60); },
+                () => { updateStatus(4, 'completed'); updateStatus(5, 'active'); updateProgress(75); showNotification('📧 Notifications sent to employee and manager'); },
+                () => { updateStatus(5, 'completed'); updateStatus(6, 'active'); updateProgress(90); showNotification('📦 Order routed for fulfillment'); },
+                () => { 
+                    updateStatus(6, 'completed'); 
+                    updateStatus(7, 'active'); 
+                    updateProgress(100); 
+                    document.getElementById('trackingInfo').style.display = 'block';
+                    showNotification('🎉 Enrollment completed successfully!');
+                },
+                () => { updateStatus(7, 'completed'); showNotification('📊 Analytics integration complete'); }
+            ];
+            
+            steps.forEach((step, index) => {
+                setTimeout(step, (index + 1) * 1500);
+            });
+        }
+
+        function simulateDelivery() {
+            if (currentStep < 6) {
+                showNotification('⚠️ Please complete enrollment first');
+                return;
+            }
+            
+            showNotification('🚚 Simulating delivery updates...');
+            
+            const deliverySteps = [
+                'Package picked up from warehouse',
+                'In transit to delivery location',
+                'Out for delivery',
+                'Delivered successfully to employee'
+            ];
+            
+            deliverySteps.forEach((step, index) => {
+                setTimeout(() => {
+                    showNotification(`📦 ${step}`);
+                }, (index + 1) * 2000);
+            });
+        }
+
+        // Role selector in demo controls
+        document.getElementById('roleSelector').addEventListener('change', function() {
+            const role = this.value;
+            if (role) {
+                document.getElementById('employeeRole').value = role;
+                populatePackages(role);
+                updateStatus(2, 'active');
+                showNotification(`🎯 Packages loaded for ${role}`);
+            }
+        });
+
+        // Employee role change handler
+        document.getElementById('employeeRole').addEventListener('change', function() {
+            populatePackages(this.value);
+            if (this.value) {
+                updateStatus(1, 'completed');
+                updateStatus(2, 'active');
+                updateProgress(15);
+            }
+        });
+
+        // Set default date to next Monday
+        const today = new Date();
+        const nextMonday = new Date(today);
+        nextMonday.setDate(today.getDate() + ((1 + 7 - today.getDay()) % 7) || 7);
+        document.getElementById('startDate').value = nextMonday.toISOString().split('T')[0];
+    </script>
+</body>
+</html>

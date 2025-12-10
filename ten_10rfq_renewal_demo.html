@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales-Assisted Contract Renewal via RFQ Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .demo-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            padding: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 25px;
+        }
+
+        .step.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .step.completed {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            color: white;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-weight: bold;
+        }
+
+        .content-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #56ab2f);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .step-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #bdc3c7);
+            margin-right: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .proposal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .proposal-item:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .negotiation-chat {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.customer {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.sales {
+            background: linear-gradient(45deg, #00b894, #00a085);
+            color: white;
+        }
+
+        .signature-pad {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 1rem 0;
+        }
+
+        .signature-pad:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .signature-pad.signed {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            color: white;
+            border-color: #56ab2f;
+        }
+
+        .kpi-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-circle" style="width: 60px; height: 60px; top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="floating-circle" style="width: 40px; height: 40px; top: 20%; right: 15%; animation-delay: 2s;"></div>
+        <div class="floating-circle" style="width: 80px; height: 80px; bottom: 20%; left: 20%; animation-delay: 4s;"></div>
+        <div class="floating-circle" style="width: 50px; height: 50px; bottom: 30%; right: 10%; animation-delay: 1s;"></div>
+    </div>
+
+    <header class="header">
+        <h1>🚀 Sales-Assisted Contract Renewal via RFQ Demo</h1>
+    </header>
+
+    <div class="demo-container">
+        <div class="step-indicator">
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <div>RFQ Initiation</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <div>Sales Response</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <div>Customer Review</div>
+            </div>
+            <div class="step" data-step="4">
+                <div class="step-number">4</div>
+                <div>Negotiation</div>
+            </div>
+            <div class="step" data-step="5">
+                <div class="step-number">5</div>
+                <div>Contract Signing</div>
+            </div>
+            <div class="step" data-step="6">
+                <div class="step-number">6</div>
+                <div>KPI Dashboard</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 16.67%;"></div>
+        </div>
+
+        <div class="content-panel">
+            <!-- Step 1: RFQ Initiation -->
+            <div class="step-content active" id="step1">
+                <h2>📋 Step 1: Renewal RFQ Initiation Portal</h2>
+                <p>Procurement manager initiates contract renewal through our digital portal</p>
+                
+                <div class="card">
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" id="companyName" value="Tech Solutions Inc." placeholder="Enter company name">
+                    </div>
+                    <div class="form-group">
+                        <label>Contract Type</label>
+                        <select id="contractType">
+                            <option>Software Licensing</option>
+                            <option>Professional Services</option>
+                            <option>Support & Maintenance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Contract Value</label>
+                        <input type="text" id="contractValue" value="$125,000" placeholder="Enter contract value">
+                    </div>
+                    <div class="form-group">
+                        <label>Renewal Requirements</label>
+                        <textarea id="requirements" rows="4" placeholder="Describe your renewal requirements...">Looking to renew our annual software licensing agreement with potential for expanded user licenses. Current contract expires in 90 days. Need competitive pricing and enhanced support terms.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Response Timeline</label>
+                        <select id="timeline">
+                            <option>7 days</option>
+                            <option>14 days</option>
+                            <option>30 days</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="nextStep()">Submit RFQ 📤</button>
+            </div>
+
+            <!-- Step 2: Sales Response -->
+            <div class="step-content" id="step2">
+                <h2>💼 Step 2: Sales Rep Response & Proposal</h2>
+                <p>Sales representative reviews RFQ and prepares competitive proposal</p>
+                
+                <div class="card">
+                    <h3>📊 Automated RFQ Analysis</h3>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Customer Risk Score:</strong> Low Risk<br>
+                            <small>Payment history: Excellent | Usage trends: Growing</small>
+                        </div>
+                        <span style="color: #56ab2f;">✅ Approved for Renewal</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Competitive Analysis:</strong> Market Rate<br>
+                            <small>15% below market average | High retention value</small>
+                        </div>
+                        <span style="color: #667eea;">📈 Strategic Account</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>💰 Proposed Renewal Terms</h3>
+                    <div class="form-group">
+                        <label>Renewal Value</label>
+                        <input type="text" value="$142,500 (+14% for expanded licenses)" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Contract Duration</label>
+                        <select>
+                            <option>12 months</option>
+                            <option selected>24 months (5% discount)</option>
+                            <option>36 months (10% discount)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Additional Benefits</label>
+                        <textarea readonly rows="3">• Priority technical support (4-hour response SLA)
+• Quarterly business reviews with dedicated CSM
+• Free training sessions for new users (valued at $8,000)</textarea>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary" onclick="prevStep()">← Previous</button>
+                <button class="btn" onclick="nextStep()">Send Proposal 📧</button>
+            </div>
+
+            <!-- Step 3: Customer Review -->
+            <div class="step-content" id="step3">
+                <h2>🔍 Step 3: Customer Review & Feedback</h2>
+                <p>Customer reviews proposal and requests modifications</p>
+                
+                <div class="card">
+                    <h3>📋 Proposal Review Dashboard</h3>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Contract Value:</strong> $142,500<br>
+                            <small>Increase from current: +$17,500</small>
+                        </div>
+                        <span style="color: #e67e22;">⚠️ Requires Approval</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Contract Duration:</strong> 24 months<br>
+                            <small>Previous: 12 months</small>
+                        </div>
+                        <span style="color: #56ab2f;">✅ Acceptable</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Support Terms:</strong> 4-hour SLA<br>
+                            <small>Current: 8-hour SLA</small>
+                        </div>
+                        <span style="color: #56ab2f;">✅ Excellent</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📝 Customer Feedback</h3>
+                    <div class="form-group">
+                        <label>Requested Changes</label>
+                        <textarea rows="4" readonly>The proposal looks good overall, but we need to discuss the pricing. Can we get a better rate if we commit to a 3-year term? Also, we'd like to include disaster recovery services in the package. The support upgrade is exactly what we needed.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget Constraints</label>
+                        <input type="text" value="Maximum budget: $135,000 annually" readonly>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary" onclick="prevStep()">← Previous</button>
+                <button class="btn" onclick="nextStep()">Request Changes 🔄</button>
+            </div>
+
+            <!-- Step 4: Negotiation -->
+            <div class="step-content" id="step4">
+                <h2>🤝 Step 4: Digital Negotiation & Collaboration</h2>
+                <p>Real-time collaboration between sales rep and customer</p>
+                
+                <div class="card">
+                    <h3>💬 Negotiation Chat</h3>
+                    <div class="negotiation-chat">
+                        <div class="message customer">
+                            We'd like to discuss the 3-year option. What kind of discount can you offer for a longer commitment?
+                        </div>
+                        <div class="message sales">
+                            For a 36-month commitment, I can offer 12% discount on the annual rate, bringing it to $125,400/year. Plus I can include disaster recovery services at no additional cost.
+                        </div>
+                        <div class="message customer">
+                            That's much better! Can we get that in writing with the updated terms?
+                        </div>
+                        <div class="message sales">
+                            Absolutely! I'm updating the contract now. You'll see the revised terms in your portal within 5 minutes.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📄 Updated Contract Terms</h3>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Final Value:</strong> $125,400/year<br>
+                            <small>36-month term (12% discount applied)</small>
+                        </div>
+                        <span style="color: #56ab2f;">✅ Agreed</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Total Contract Value:</strong> $376,200<br>
+                            <small>3-year commitment with annual billing</small>
+                        </div>
+                        <span style="color: #56ab2f;">✅ Approved</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>
+                            <strong>Additional Services:</strong> Disaster Recovery<br>
+                            <small>Included at no additional cost (valued at $15,000/year)</small>
+                        </div>
+                        <span style="color: #56ab2f;">✅ Included</span>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary" onclick="prevStep()">← Previous</button>
+                <button class="btn" onclick="nextStep()">Finalize Terms ✅</button>
+            </div>
+
+            <!-- Step 5: Contract Signing -->
+            <div class="step-content" id="step5">
+                <h2>✍️ Step 5: Digital Contract Signing</h2>
+                <p>Secure electronic signature and contract execution</p>
+                
+                <div class="card">
+                    <h3>📋 Final Contract Summary</h3>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; margin: 1rem 0;">
+                        <strong>Contract Details:</strong><br>
+                        • Customer: Tech Solutions Inc.<br>
+                        • Value: $376,200 (36 months)<br>
+                        • Annual Rate: $125,400<br>
+                        • Start Date: September 1, 2025<br>
+                        • Includes: Disaster Recovery, Priority Support<br>
+                        • Payment Terms: Annual billing
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🔐 Digital Signatures Required</h3>
+                    <div class="signature-pad" onclick="signContract('customer')">
+                        <div id="customerSig">Click to Sign (Customer - John Smith, Procurement Manager)</div>
+                    </div>
+                    <div class="signature-pad" onclick="signContract('sales')">
+                        <div id="salesSig">Click to Sign (Sales Rep - Sarah Johnson)</div>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary" onclick="prevStep()">← Previous</button>
+                <button class="btn" id="finalizeBtn" onclick="nextStep()" disabled>Complete Contract 🎉</button>
+            </div>
+
+            <!-- Step 6: KPI Dashboard -->
+            <div class="step-content" id="step6">
+                <h2>📊 Step 6: Success Metrics & Stakeholder Notifications</h2>
+                <p>Automated notifications sent and KPIs updated</p>
+                
+                <div class="card">
+                    <h3>📧 Automated Notifications Sent</h3>
+                    <div class="proposal-item">
+                        <div>✅ Contract executed notification → Finance Team</div>
+                        <span style="color: #56ab2f;">Sent</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>✅ Renewal confirmation → Customer Success</div>
+                        <span style="color: #56ab2f;">Sent</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>✅ Implementation kickoff → Technical Team</div>
+                        <span style="color: #56ab2f;">Sent</span>
+                    </div>
+                    <div class="proposal-item">
+                        <div>✅ Revenue recognition → Accounting</div>
+                        <span style="color: #56ab2f;">Sent</span>
+                    </div>
+                </div>
+
+                <div class="kpi-dashboard">
+                    <div class="kpi-card">
+                        <div class="kpi-value">18</div>
+                        <div>Days to Close</div>
+                        <small>↓35% vs. manual process</small>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">94%</div>
+                        <div>Digital Adoption</div>
+                        <small>↑28% this quarter</small>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">$376K</div>
+                        <div>Contract Value</div>
+                        <small>↑201% expansion</small>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">98%</div>
+                        <div>Customer Satisfaction</div>
+                        <small>Renewal process rating</small>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary" onclick="prevStep()">← Previous</button>
+                <button class="btn" onclick="resetDemo()">🔄 Start New Demo</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <strong>Success!</strong> <span id="notificationText"></span>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let customerSigned = false;
+        let salesSigned = false;
+
+        function nextStep() {
+            if (currentStep < 6) {
+                // Mark current step as completed
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('completed');
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                
+                currentStep++;
+                
+                // Activate next step
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                
+                // Hide all content
+                document.querySelectorAll('.step-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show current content
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                
+                // Update progress bar
+                const progressPercentage = (currentStep / 6) * 100;
+                document.querySelector('.progress-fill').style.width = `${progressPercentage}%`;
+                
+                // Show notifications
+                showNotification(getStepNotification(currentStep));
+                
+                // Special handling for step 4 (add some dynamic chat messages)
+                if (currentStep === 4) {
+                    setTimeout(addChatMessage, 2000);
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                // Remove active from current
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                
+                currentStep--;
+                
+                // Remove completed from previous step and make it active
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('completed');
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                
+                // Hide all content
+                document.querySelectorAll('.step-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show current content
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                
+                // Update progress bar
+                const progressPercentage = (currentStep / 6) * 100;
+                document.querySelector('.progress-fill').style.width = `${progressPercentage}%`;
+            }
+        }
+
+        function signContract(signer) {
+            if (signer === 'customer') {
+                customerSigned = true;
+                document.getElementById('customerSig').innerHTML = '✅ Signed by John Smith<br><small>Timestamp: ' + new Date().toLocaleString() + '</small>';
+                document.getElementById('customerSig').parentElement.classList.add('signed');
+            } else {
+                salesSigned = true;
+                document.getElementById('salesSig').innerHTML = '✅ Signed by Sarah Johnson<br><small>Timestamp: ' + new Date().toLocaleString() + '</small>';
+                document.getElementById('salesSig').parentElement.classList.add('signed');
+            }
+            
+            if (customerSigned && salesSigned) {
+                document.getElementById('finalizeBtn').disabled = false;
+                showNotification('Both parties have signed! Contract is ready for finalization.');
+            }
+        }
+
+        function addChatMessage() {
+            const chatContainer = document.querySelector('.negotiation-chat');
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message sales';
+            newMessage.innerHTML = 'Perfect! I\'ve also added a dedicated account manager to ensure smooth implementation. Looking forward to continuing our partnership!';
+            chatContainer.appendChild(newMessage);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showNotification(text) {
+            const notification = document.getElementById('notification');
+            document.getElementById('notificationText').textContent = text;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function getStepNotification(step) {
+            const notifications = {
+                2: 'RFQ submitted successfully! Sales team has been notified.',
+                3: 'Competitive proposal generated and sent to customer.',
+                4: 'Customer feedback received. Initiating negotiation process.',
+                5: 'Terms finalized! Preparing contract for digital signature.',
+                6: 'Contract successfully executed! All stakeholders notified.'
+            };
+            return notifications[step] || '';
+        }
+
+        function resetDemo() {
+            currentStep = 1;
+            customerSigned = false;
+            salesSigned = false;
+            
+            // Reset all steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            document.querySelector('[data-step="1"]').classList.add('active');
+            
+            // Reset content
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('step1').classList.add('active');
+            
+            // Reset signatures
+            document.getElementById('customerSig').innerHTML = 'Click to Sign (Customer - John Smith, Procurement Manager)';
+            document.getElementById('salesSig').innerHTML = 'Click to Sign (Sales Rep - Sarah Johnson)';
+            document.querySelectorAll('.signature-pad').forEach(pad => {
+                pad.classList.remove('signed');
+            });
+            document.getElementById('finalizeBtn').disabled = true;
+            
+            // Reset progress bar
+            document.querySelector('.progress-fill').style.width = '16.67%';
+            
+            // Reset chat
+            const chatContainer = document.querySelector('.negotiation-chat');
+            const messages = chatContainer.querySelectorAll('.message');
+            if (messages.length > 4) {
+                messages[messages.length - 1].remove();
+            }
+            
+            showNotification('Demo reset! Ready to start a new contract renewal process.');
+        }
+
+        // Allow clicking on step indicators to navigate
+        document.querySelectorAll('.step').forEach(step => {
+            step.addEventListener('click', function() {
+                const targetStep = parseInt(this.dataset.step);
+                if (targetStep <= currentStep + 1) { // Allow going to next step or any previous step
+                    navigateToStep(targetStep);
+                }
+            });
+        });
+
+        function navigateToStep(targetStep) {
+            // Remove active from current step
+            document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+            
+            // Mark steps as completed or active
+            for (let i = 1; i <= 6; i++) {
+                const stepElement = document.querySelector(`[data-step="${i}"]`);
+                stepElement.classList.remove('active', 'completed');
+                
+                if (i < targetStep) {
+                    stepElement.classList.add('completed');
+                } else if (i === targetStep) {
+                    stepElement.classList.add('active');
+                }
+            }
+            
+            currentStep = targetStep;
+            
+            // Hide all content and show target
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            
+            // Update progress bar
+            const progressPercentage = (currentStep / 6) * 100;
+            document.querySelector('.progress-fill').style.width = `${progressPercentage}%`;
+        }
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate floating circles
+            const circles = document.querySelectorAll('.floating-circle');
+            circles.forEach((circle, index) => {
+                circle.style.animationDelay = `${index * 0.5}s`;
+            });
+            
+            // Add hover effects to form inputs
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.transform = 'scale(1.02)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Auto-type effect for the first notification
+            setTimeout(() => {
+                showNotification('Welcome to the Contract Renewal Demo! Click through the steps to see the complete process.');
+            }, 1000);
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' && currentStep < 6) {
+                nextStep();
+            } else if (e.key === 'ArrowLeft' && currentStep > 1) {
+                prevStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                resetDemo();
+            }
+        });

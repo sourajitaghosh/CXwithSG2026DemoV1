@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Safety Co-Pilot - Construction Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .demo-container {
+            width: 90%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            min-height: 700px;
+        }
+
+        .chat-section {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .chat-window {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai-message {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            margin-right: auto;
+        }
+
+        .ai-message .ai-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e74c3c;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .send-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h3 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ecf0f1;
+        }
+
+        .cart {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .item-details {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .kpi-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        .kpi-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .demo-controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .demo-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4facfe;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .recommendation-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .price {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+                margin: 10px;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="chat-section">
+            <div class="header">
+                <h1>🤖 AI Safety Co-Pilot</h1>
+                <p>Your intelligent construction safety assistant</p>
+            </div>
+            
+            <div class="chat-window" id="chatWindow">
+                <div class="message ai-message">
+                    <span class="ai-label">🤖 AI Assistant:</span>
+                    Hello! I'm your AI Safety Co-Pilot. I can help you find safety equipment for your construction site. Just tell me what you need in natural language - for example, "I need safety gear for 20 people" or "What protective equipment do I need for roofing work?"
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <span>AI is thinking...</span>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+            
+            <div class="input-section">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask for safety equipment in natural language..." />
+                <button class="send-btn" id="sendBtn">Send</button>
+            </div>
+            
+            <div class="demo-controls">
+                <button class="demo-btn" onclick="runDemo('safety-gear-20')">Demo: "Safety gear for 20 people"</button>
+                <button class="demo-btn" onclick="runDemo('roofing-safety')">Demo: "Roofing safety equipment"</button>
+                <button class="demo-btn" onclick="clearChat()">Clear Chat</button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <h3>🛒 Smart Cart</h3>
+            <div class="cart" id="cart">
+                <p style="text-align: center; opacity: 0.7; margin-top: 50px;">Cart is empty<br>Ask the AI for recommendations!</p>
+            </div>
+            
+            <h3>📊 Live KPI</h3>
+            <div class="kpi-section">
+                <div class="kpi-value" id="conversionRate">87%</div>
+                <div class="kpi-label">Conversion Rate</div>
+                <p style="font-size: 0.8em; margin-top: 10px; opacity: 0.7;">
+                    AI-powered recommendations increase purchase completion by 34%
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let conversationStep = 0;
+        let cartTotal = 0;
+        let itemCount = 0;
+
+        const productCatalog = {
+            'safety-gear-20': {
+                items: [
+                    { name: 'Safety Bundle - 20 Workers', qty: 1, price: 899.99, description: '20x Hard hats, safety vests, gloves' },
+                    { name: 'First Aid Kit - Large', qty: 1, price: 149.99, description: 'OSHA compliant, 50+ person capacity' },
+                    { name: 'Safety Signage Pack', qty: 1, price: 89.99, description: '12 essential warning signs' }
+                ]
+            },
+            'roofing-safety': {
+                items: [
+                    { name: 'Fall Protection Harness Kit', qty: 1, price: 245.99, description: 'Full body harness with lanyard' },
+                    { name: 'Safety Rope & Anchor Kit', qty: 1, price: 189.99, description: '50ft static line with anchors' },
+                    { name: 'Non-slip Safety Boots', qty: 1, price: 129.99, description: 'Steel toe, oil resistant' }
+                ]
+            }
+        };
+
+        const aiResponses = {
+            'safety-gear-20': [
+                "I understand you need safety gear for 20 people! Let me check our inventory and recommend the best options for you.",
+                "Great news! I found a perfect Safety Bundle for 20 workers that includes hard hats, high-vis vests, and work gloves. I'm also recommending a large first aid kit and safety signage to ensure full compliance. Adding these to your cart now!",
+                "Perfect! I've added everything to your cart. The total comes to $1,139.97 for complete safety coverage for 20 workers. Would you like me to help you proceed to checkout or add any additional items?"
+            ],
+            'roofing-safety': [
+                "I see you need roofing safety equipment. Working at height requires specialized protection - let me find the right gear for you.",
+                "For roofing work, I recommend our Fall Protection Harness Kit with a safety rope system and non-slip boots. These items meet OSHA requirements for elevated work. Adding them to your cart!",
+                "Excellent! Your roofing safety kit totals $565.97. This equipment will keep you safe at height and meets all safety regulations. Ready to checkout?"
+            ]
+        };
+
+        function addMessage(message, isUser = false) {
+            const chatWindow = document.getElementById('chatWindow');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            if (!isUser) {
+                messageDiv.innerHTML = `<span class="ai-label">🤖 AI Assistant:</span>${message}`;
+            } else {
+                messageDiv.textContent = message;
+            }
+            
+            chatWindow.appendChild(messageDiv);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function addToCart(items) {
+            const cart = document.getElementById('cart');
+            cart.innerHTML = '';
+            
+            cartTotal = 0;
+            itemCount = items.length;
+            
+            items.forEach(item => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-details">Qty: ${item.qty} | <span class="price">$${item.price}</span></div>
+                    <div class="item-details">${item.description}</div>
+                `;
+                cart.appendChild(cartItem);
+                cartTotal += item.price;
+            });
+            
+            // Add total
+            const totalDiv = document.createElement('div');
+            totalDiv.style.cssText = 'margin-top: 15px; padding-top: 15px; border-top: 2px solid rgba(255,255,255,0.3); font-weight: bold; font-size: 1.2em;';
+            totalDiv.innerHTML = `Total: <span class="price">$${cartTotal.toFixed(2)}</span>`;
+            cart.appendChild(totalDiv);
+            
+            updateKPI();
+        }
+
+        function updateKPI() {
+            const rates = [87, 89, 91, 93, 95];
+            const newRate = rates[Math.floor(Math.random() * rates.length)];
+            document.getElementById('conversionRate').textContent = newRate + '%';
+        }
+
+        function runDemo(demoType) {
+            clearChat();
+            conversationStep = 0;
+            
+            const demoMessages = {
+                'safety-gear-20': 'I need safety gear for 20 people',
+                'roofing-safety': 'What safety equipment do I need for roofing work?'
+            };
+            
+            addMessage(demoMessages[demoType], true);
+            
+            const responses = aiResponses[demoType];
+            const products = productCatalog[demoType];
+            
+            let delay = 1000;
+            
+            responses.forEach((response, index) => {
+                setTimeout(() => {
+                    showTypingIndicator();
+                    
+                    setTimeout(() => {
+                        hideTypingIndicator();
+                        addMessage(response);
+                        
+                        if (index === 1) { // Add to cart after second response
+                            setTimeout(() => addToCart(products.items), 500);
+                        }
+                    }, 1500);
+                }, delay);
+                
+                delay += 3000;
+            });
+        }
+
+        function clearChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.innerHTML = `
+                <div class="message ai-message">
+                    <span class="ai-label">🤖 AI Assistant:</span>
+                    Hello! I'm your AI Safety Co-Pilot. I can help you find safety equipment for your construction site. Just tell me what you need in natural language!
+                </div>
+            `;
+            
+            const cart = document.getElementById('cart');
+            cart.innerHTML = '<p style="text-align: center; opacity: 0.7; margin-top: 50px;">Cart is empty<br>Ask the AI for recommendations!</p>';
+            
+            conversationStep = 0;
+            cartTotal = 0;
+            itemCount = 0;
+        }
+
+        function handleUserInput() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, true);
+                input.value = '';
+                
+                showTypingIndicator();
+                
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    
+                    // Simple AI response logic
+                    if (message.toLowerCase().includes('20 people') || message.toLowerCase().includes('safety gear')) {
+                        runAIResponse('safety-gear-20');
+                    } else if (message.toLowerCase().includes('roofing') || message.toLowerCase().includes('height')) {
+                        runAIResponse('roofing-safety');
+                    } else {
+                        addMessage("I can help you find safety equipment! Try asking for 'safety gear for 20 people' or 'roofing safety equipment' for some specific recommendations.");
+                    }
+                }, 1500);
+            }
+        }
+
+        function runAIResponse(type) {
+            const responses = aiResponses[type];
+            const products = productCatalog[type];
+            
+            let delay = 1000;
+            
+            responses.forEach((response, index) => {
+                setTimeout(() => {
+                    addMessage(response);
+                    
+                    if (index === 1) {
+                        setTimeout(() => addToCart(products.items), 500);
+                    }
+                }, delay);
+                
+                delay += 2000;
+            });
+        }
+
+        // Event listeners
+        document.getElementById('sendBtn').addEventListener('click', handleUserInput);
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleUserInput();
+            }
+        });
+
+        // Auto-update KPI every 5 seconds
+        setInterval(updateKPI, 5000);
+    </script>
+</body>
+</html>

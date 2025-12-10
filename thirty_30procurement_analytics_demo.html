@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartProcure Analytics - AI-Driven Insights</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .header h1 {
+            color: #4c51bf;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .user-details {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .ai-status {
+            background: linear-gradient(45deg, #10b981, #059669);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.85em;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.5);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .kpi-title {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .kpi-change {
+            font-size: 0.85em;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+
+        .negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #4c51bf;
+        }
+
+        .chart-filters {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: white;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.1em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="%23667eea" stroke-width="0.5" opacity="0.3"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        }
+
+        .ai-insights {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .ai-insights::before {
+            content: '🤖';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: white;
+            padding: 0 10px;
+            font-size: 1.2em;
+        }
+
+        .insights-header {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #059669;
+            margin-bottom: 15px;
+            margin-left: 20px;
+        }
+
+        .insight-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #10b981;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .insight-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .insight-title {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .insight-description {
+            color: #6b7280;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .anomaly-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: alertPulse 3s infinite;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.3); }
+            50% { border-color: rgba(239, 68, 68, 0.6); }
+        }
+
+        .anomaly-title {
+            font-weight: 600;
+            color: #dc2626;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .chart-filters {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>SmartProcure Analytics Dashboard</h1>
+            <div class="user-info">
+                <div class="user-details">
+                    Welcome back, <strong>Sarah Johnson</strong> | Procurement Leader | Acme Corp
+                </div>
+                <div class="ai-status">
+                    AI Assistant Active
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Total Spend (YTD)</div>
+                <div class="kpi-value" id="totalSpend">$2.4M</div>
+                <div class="kpi-change positive">↗ +12% vs last year</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-title">Compliance Rate</div>
+                <div class="kpi-value" id="compliance">94.2%</div>
+                <div class="kpi-change positive">↗ +2.1% this month</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-title">Cost Savings</div>
+                <div class="kpi-value" id="savings">$156K</div>
+                <div class="kpi-change positive">↗ +8.3% vs target</div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-title">Active Suppliers</div>
+                <div class="kpi-value" id="suppliers">127</div>
+                <div class="kpi-change negative">↘ -3 this quarter</div>
+            </div>
+        </div>
+
+        <div class="ai-insights">
+            <div class="insights-header">AI-Powered Insights & Recommendations</div>
+            
+            <div class="anomaly-alert">
+                <div class="anomaly-title">
+                    ⚠️ Anomaly Detected: Unusual Ordering Pattern
+                </div>
+                <p>Office supplies spending in Chicago office increased 340% this month. Investigation recommended.</p>
+            </div>
+            
+            <div class="insight-item" onclick="showInsightDetails('optimization')">
+                <div class="insight-title">💡 Optimization Opportunity</div>
+                <div class="insight-description">Switch to quarterly ordering for cleaning supplies could save $23K annually (18% reduction)</div>
+            </div>
+            
+            <div class="insight-item" onclick="showInsightDetails('underutilized')">
+                <div class="insight-title">📊 Underutilized Inventory</div>
+                <div class="insight-description">3 locations have 60+ days of printer cartridge inventory. Consider redistribution.</div>
+            </div>
+            
+            <div class="insight-item" onclick="showInsightDetails('compliance')">
+                <div class="insight-title">✅ Compliance Improvement</div>
+                <div class="insight-description">Implement automated approval workflows for purchases >$500 to increase compliance by 12%</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <div class="chart-title">Spending Trends & Forecasting</div>
+                <div class="chart-filters">
+                    <button class="filter-btn active" onclick="setTimeFilter('month')">Month</button>
+                    <button class="filter-btn" onclick="setTimeFilter('quarter')">Quarter</button>
+                    <button class="filter-btn" onclick="setTimeFilter('year')">Year</button>
+                </div>
+            </div>
+            <div class="chart-placeholder" onclick="drillDown()">
+                📈 Interactive Spending Analytics
+                <br><small>Click to drill down by department</small>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <div class="chart-title">Compliance Performance by Location</div>
+                <div class="chart-filters">
+                    <button class="filter-btn active" onclick="setLocationFilter('all')">All Sites</button>
+                    <button class="filter-btn" onclick="setLocationFilter('na')">North America</button>
+                    <button class="filter-btn" onclick="setLocationFilter('eu')">Europe</button>
+                </div>
+            </div>
+            <div class="chart-placeholder">
+                🎯 Compliance Dashboard
+                <br><small>Real-time compliance metrics</small>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="exportReport()">
+                📊 Export Full Report
+            </button>
+            <button class="btn btn-primary" onclick="scheduleAlert()">
+                🔔 Configure Alerts
+            </button>
+            <button class="btn btn-secondary" onclick="adjustSubscriptions()">
+                ⚙️ Adjust Subscriptions
+            </button>
+            <button class="btn btn-secondary" onclick="viewBenchmarks()">
+                📈 Industry Benchmarks
+            </button>
+            <button class="btn btn-primary" onclick="aiRecommendations()">
+                🤖 Get AI Recommendations
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal for detailed insights -->
+    <div id="insightModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Detailed Insight</h2>
+            <div id="modalContent"></div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="implementRecommendation()">
+                    Implement Recommendation
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated real-time data updates
+        function updateKPIs() {
+            const kpis = ['totalSpend', 'compliance', 'savings', 'suppliers'];
+            kpis.forEach(kpi => {
+                const element = document.getElementById(kpi);
+                if (element) {
+                    // Add subtle animation to show data refresh
+                    element.style.opacity = '0.7';
+                    setTimeout(() => {
+                        element.style.opacity = '1';
+                    }, 300);
+                }
+            });
+        }
+
+        // Filter functions
+        function setTimeFilter(period) {
+            document.querySelectorAll('.chart-filters .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Simulate chart update
+            showNotification(`Updating chart for ${period} view...`);
+        }
+
+        function setLocationFilter(location) {
+            document.querySelectorAll('.chart-filters .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            showNotification(`Filtering data for ${location === 'all' ? 'all locations' : location.toUpperCase()}...`);
+        }
+
+        // Interactive functions
+        function drillDown() {
+            showNotification('Drilling down into departmental spending...');
+            setTimeout(() => {
+                alert('Department Breakdown:\n\n• IT Services: $720K (30%)\n• Office Supplies: $480K (20%)\n• Facilities: $360K (15%)\n• Marketing: $240K (10%)\n• Other: $600K (25%)');
+            }, 1000);
+        }
+
+        function showInsightDetails(type) {
+            const modal = document.getElementById('insightModal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+            
+            const insights = {
+                optimization: {
+                    title: 'Optimization Opportunity: Quarterly Ordering',
+                    content: `
+                        <h3>Analysis Details:</h3>
+                        <p>Current monthly ordering of cleaning supplies results in:</p>
+                        <ul>
+                            <li>Higher unit costs due to smaller quantities</li>
+                            <li>Increased administrative overhead</li>
+                            <li>More frequent delivery costs</li>
+                        </ul>
+                        <h3>Recommended Action:</h3>
+                        <p>Switch to quarterly bulk orders with 3-month inventory management</p>
+                        <h3>Expected Benefits:</h3>
+                        <ul>
+                            <li>18% cost reduction ($23K annually)</li>
+                            <li>75% reduction in order processing time</li>
+                            <li>Better supplier relationship through larger orders</li>
+                        </ul>
+                    `
+                },
+                underutilized: {
+                    title: 'Underutilized Inventory Analysis',
+                    content: `
+                        <h3>Current Situation:</h3>
+                        <p>Three locations showing excess inventory:</p>
+                        <ul>
+                            <li>Chicago Office: 89 days of printer cartridges</li>
+                            <li>Boston Branch: 67 days of printer cartridges</li>
+                            <li>Atlanta Hub: 71 days of printer cartridges</li>
+                        </ul>
+                        <h3>Redistribution Plan:</h3>
+                        <ul>
+                            <li>Transfer 40% to high-usage locations</li>
+                            <li>Adjust future ordering patterns</li>
+                            <li>Implement just-in-time delivery</li>
+                        </ul>
+                    `
+                },
+                compliance: {
+                    title: 'Compliance Improvement Strategy',
+                    content: `
+                        <h3>Current Gaps:</h3>
+                        <ul>
+                            <li>Manual approvals cause 23% of delays</li>
+                            <li>8% of purchases bypass proper workflow</li>
+                            <li>Documentation incomplete in 12% of cases</li>
+                        </ul>
+                        <h3>Automated Workflow Benefits:</h3>
+                        <ul>
+                            <li>100% approval tracking</li>
+                            <li>Automatic documentation</li>
+                            <li>Real-time compliance monitoring</li>
+                            <li>Reduced processing time by 65%</li>
+                        </ul>
+                    `
+                }
+            };
+            
+            title.textContent = insights[type].title;
+            content.innerHTML = insights[type].content;
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('insightModal').style.display = 'none';
+        }
+
+        // Action functions
+        function exportReport() {
+            showLoadingButton(event.target);
+            setTimeout(() => {
+                showNotification('Full analytics report exported successfully! Check your downloads.');
+                resetButton(event.target, '📊 Export Full Report');
+            }, 2000);
+        }
+
+        function scheduleAlert() {
+            showNotification('Alert configuration panel opened');
+            setTimeout(() => {
+                alert('Alert Configuration:\n\n✅ Budget threshold alerts\n✅ Anomaly detection\n✅ Compliance violations\n✅ Contract renewals\n\nAll alerts configured for email + dashboard notifications');
+            }, 500);
+        }
+
+        function adjustSubscriptions() {
+            showNotification('Opening subscription management...');
+            setTimeout(() => {
+                alert('Subscription Adjustments Available:\n\n• Reduce office supply frequency: Chicago (-20%)\n• Increase cleaning supplies: New York (+15%)\n• Optimize delivery schedules across all locations\n\nEstimated monthly savings: $4,200');
+            }, 1000);
+        }
+
+        function viewBenchmarks() {
+            showNotification('Loading industry benchmark data...');
+            setTimeout(() => {
+                alert('Industry Benchmarks vs Your Performance:\n\n• Spend per Employee: $18,900 (You: $17,200) ✅\n• Compliance Rate: 89% (You: 94.2%) ✅\n• Supplier Diversity: 23% (You: 31%) ✅\n• Cost Savings: 12% (You: 15.3%) ✅\n\nYou\'re outperforming industry average in all key metrics!');
+            }, 1500);
+        }
+
+        function aiRecommendations() {
+            showLoadingButton(event.target);
+            setTimeout(() => {
+                showNotification('AI analysis complete! New recommendations available.');
+                resetButton(event.target, '🤖 Get AI Recommendations');
+                
+                // Add a new insight dynamically
+                const insightsContainer = document.querySelector('.ai-insights');
+                const newInsight = document.createElement('div');
+                newInsight.className = 'insight-item';
+                newInsight.style.borderLeft = '4px solid #f59e0b';
+                newInsight.innerHTML = `
+                    <div class="insight-title">🚀 New AI Recommendation</div>
+                    <div class="insight-description">Negotiate volume discounts with top 3 suppliers for additional 7% savings ($47K potential)</div>
+                `;
+                insightsContainer.appendChild(newInsight);
+                
+                // Animate the new insight
+                newInsight.style.opacity = '0';
+                newInsight.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    newInsight.style.transition = 'all 0.5s ease';
+                    newInsight.style.opacity = '1';
+                    newInsight.style.transform = 'translateY(0)';
+                }, 100);
+            }, 3000);
+        }
+
+        function implementRecommendation() {
+            showNotification('Implementing recommendation...');
+            setTimeout(() => {
+                alert('Recommendation implemented successfully!\n\nNext steps:\n• System will monitor results\n• Progress updates in 7 days\n• Estimated ROI timeline: 30 days');
+                closeModal();
+            }, 1500);
+        }
+
+        // Utility functions
+        function showLoadingButton(button) {
+            button.innerHTML = '<span class="loading-spinner"></span> Processing...';
+            button.disabled = true;
+        }
+
+        function resetButton(button, originalText) {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(45deg, #10b981, #059669);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 1001;
+                font-weight: 500;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            // Add animation keyframes
+            if (!document.querySelector('#notificationStyles')) {
+                const style = document.createElement('style');
+                style.id = 'notificationStyles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate real-time updates every 30 seconds
+            setInterval(updateKPIs, 30000);
+            
+            // Show welcome message
+            setTimeout(() => {
+                showNotification('Welcome to SmartProcure Analytics! AI insights are ready.');
+            }, 1000);
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('insightModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Commerce Platform - B2B + B2C Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-switcher {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .user-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .user-btn.b2b {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+        }
+
+        .user-btn.b2c {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+        }
+
+        .user-btn.guest {
+            background: linear-gradient(45deg, #A8EDEA, #FED6E3);
+            color: #333;
+        }
+
+        .user-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 15px;
+        }
+
+        .storefront {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .product-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .product-type {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .product-type.hardware {
+            background: #FFE5E5;
+            color: #D63031;
+        }
+
+        .product-type.software {
+            background: #E5F3FF;
+            color: #0984E3;
+        }
+
+        .product-type.service {
+            background: #E5FFE5;
+            color: #00B894;
+        }
+
+        .price-display {
+            margin: 15px 0;
+        }
+
+        .price {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2D3436;
+        }
+
+        .price.contract {
+            color: #00B894;
+        }
+
+        .price.retail {
+            color: #0984E3;
+        }
+
+        .service-bundles {
+            margin: 15px 0;
+        }
+
+        .bundle-option {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 8px;
+            background: #F8F9FA;
+        }
+
+        .bundle-option input {
+            margin-right: 10px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cart-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .kpi-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .kpi-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00B894;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .lead-indicator {
+            background: linear-gradient(45deg, #FFA726, #FB8C00);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-switcher {
+                justify-content: center;
+            }
+            
+            .kpi-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="header">
+            <h1 style="text-align: center; margin-bottom: 20px; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2.5em;">
+                🚀 Unified Commerce Platform Demo
+            </h1>
+            
+            <div class="user-switcher">
+                <button class="user-btn b2b active" onclick="switchUser('b2b')">
+                    🏢 B2B Account User
+                </button>
+                <button class="user-btn b2c" onclick="switchUser('b2c')">
+                    👤 Individual Customer
+                </button>
+                <button class="user-btn guest" onclick="switchUser('guest')">
+                    🌟 Guest User
+                </button>
+            </div>
+
+            <div class="user-info" id="userInfo">
+                <div id="userDetails"></div>
+            </div>
+        </div>
+
+        <div class="storefront">
+            <h2 style="margin-bottom: 25px; color: #333;">🛍️ Digital Storefront</h2>
+            
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be populated by JavaScript -->
+            </div>
+
+            <div class="cart-section">
+                <h3 style="margin-bottom: 15px;">🛒 Shopping Cart</h3>
+                <div id="cartItems"></div>
+                <div id="cartTotal" style="font-weight: bold; margin-top: 15px; font-size: 1.2em;"></div>
+                <button class="checkout-btn" onclick="checkout()">
+                    <span id="checkoutText">Proceed to Checkout</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="kpi-dashboard">
+            <div class="kpi-card">
+                <div class="kpi-value" id="totalRevenue">$0</div>
+                <div class="kpi-label">Total Revenue</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="b2bLeads">0</div>
+                <div class="kpi-label">B2B Leads Generated</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="conversionRate">0%</div>
+                <div class="kpi-label">Conversion Rate</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="serviceAttach">0%</div>
+                <div class="kpi-label">Service Attach Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let currentUser = 'b2b';
+        let cart = [];
+        let totalRevenue = 0;
+        let b2bLeads = 0;
+        let totalOrders = 0;
+        let serviceAttached = 0;
+
+        const products = [
+            {
+                id: 1,
+                name: "Enterprise Server XL",
+                type: "hardware",
+                retailPrice: 15000,
+                contractPrice: 12500,
+                description: "High-performance server solution",
+                services: [
+                    { name: "Installation & Setup", price: 500 },
+                    { name: "3-Year Maintenance", price: 2000 },
+                    { name: "Training Package", price: 800 }
+                ]
+            },
+            {
+                id: 2,
+                name: "Cloud Analytics Suite",
+                type: "software",
+                retailPrice: 5000,
+                contractPrice: 3500,
+                description: "Advanced analytics platform",
+                services: [
+                    { name: "Implementation", price: 1000 },
+                    { name: "Compliance Audit", price: 750 },
+                    { name: "User Training", price: 600 }
+                ]
+            },
+            {
+                id: 3,
+                name: "Security Consulting",
+                type: "service",
+                retailPrice: 8000,
+                contractPrice: 6500,
+                description: "Comprehensive security assessment",
+                services: [
+                    { name: "Follow-up Audit", price: 2000 },
+                    { name: "Policy Documentation", price: 500 },
+                    { name: "Staff Training", price: 1200 }
+                ]
+            }
+        ];
+
+        function switchUser(userType) {
+            currentUser = userType;
+            
+            // Update button states
+            document.querySelectorAll('.user-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.user-btn.${userType}`).classList.add('active');
+            
+            updateUserInfo();
+            renderProducts();
+            updateCart();
+        }
+
+        function updateUserInfo() {
+            const userDetails = document.getElementById('userDetails');
+            
+            switch(currentUser) {
+                case 'b2b':
+                    userDetails.innerHTML = `
+                        <strong>🏢 TechCorp Industries</strong> - Corporate Account<br>
+                        Contract Pricing Active | Account Credit Available | Billing: Net 30
+                    `;
+                    break;
+                case 'b2c':
+                    userDetails.innerHTML = `
+                        <strong>👤 John Smith</strong> - Individual Customer<br>
+                        Retail Pricing | Credit Card Payment | Immediate Processing
+                    `;
+                    break;
+                case 'guest':
+                    userDetails.innerHTML = `
+                        <strong>🌟 Guest User</strong> - First-time Visitor<br>
+                        Retail Pricing | Guest Checkout Available | Lead Tracking Enabled
+                        <span class="lead-indicator">Potential B2B Lead</span>
+                    `;
+                    break;
+            }
+        }
+
+        function renderProducts() {
+            const productsGrid = document.getElementById('productsGrid');
+            
+            productsGrid.innerHTML = products.map(product => {
+                const price = currentUser === 'b2b' ? product.contractPrice : product.retailPrice;
+                const priceClass = currentUser === 'b2b' ? 'contract' : 'retail';
+                const discount = currentUser === 'b2b' ? Math.round(((product.retailPrice - product.contractPrice) / product.retailPrice) * 100) : 0;
+                
+                return `
+                    <div class="product-card" data-product-id="${product.id}">
+                        <div class="product-header">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-type ${product.type}">${product.type.toUpperCase()}</div>
+                        </div>
+                        
+                        <p style="color: #666; margin-bottom: 15px;">${product.description}</p>
+                        
+                        <div class="price-display">
+                            <div class="price ${priceClass}">
+                                $${price.toLocaleString()}
+                                ${discount > 0 ? `<small style="color: #00B894;">(${discount}% off retail)</small>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="service-bundles">
+                            <strong>Optional Services:</strong>
+                            ${product.services.map(service => `
+                                <div class="bundle-option">
+                                    <input type="checkbox" id="service-${product.id}-${service.name.replace(/\s+/g, '')}" 
+                                           onchange="updateServiceSelection(${product.id}, '${service.name}', ${service.price}, this.checked)">
+                                    <label for="service-${product.id}-${service.name.replace(/\s+/g, '')}">${service.name} (+$${service.price.toLocaleString()})</label>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">
+                            Add to Cart 🛒
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateServiceSelection(productId, serviceName, price, checked) {
+            // This function tracks service selections for the add to cart functionality
+            const productCard = document.querySelector(`[data-product-id="${productId}"]`);
+            if (!productCard.serviceSelections) {
+                productCard.serviceSelections = {};
+            }
+            
+            if (checked) {
+                productCard.serviceSelections[serviceName] = price;
+            } else {
+                delete productCard.serviceSelections[serviceName];
+            }
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const productCard = document.querySelector(`[data-product-id="${productId}"]`);
+            const services = productCard.serviceSelections || {};
+            
+            const price = currentUser === 'b2b' ? product.contractPrice : product.retailPrice;
+            const servicesTotal = Object.values(services).reduce((sum, price) => sum + price, 0);
+            
+            const cartItem = {
+                id: productId,
+                name: product.name,
+                price: price,
+                services: { ...services },
+                servicesTotal: servicesTotal,
+                total: price + servicesTotal,
+                userType: currentUser
+            };
+            
+            cart.push(cartItem);
+            updateCart();
+            showNotification(`${product.name} added to cart! 🎉`);
+            
+            // Track service attachment
+            if (Object.keys(services).length > 0) {
+                serviceAttached++;
+            }
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutText = document.getElementById('checkoutText');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #666;">Your cart is empty</p>';
+                cartTotal.innerHTML = '';
+                checkoutText.textContent = 'Add items to cart';
+                return;
+            }
+            
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <small>Base: $${item.price.toLocaleString()}</small>
+                        ${Object.keys(item.services).length > 0 ? 
+                            `<br><small>Services: ${Object.keys(item.services).join(', ')} (+$${item.servicesTotal.toLocaleString()})</small>` : ''}
+                    </div>
+                    <div>
+                        <strong>$${item.total.toLocaleString()}</strong>
+                        <button onclick="removeFromCart(${index})" style="margin-left: 10px; background: #ff4757; color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer;">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((sum, item) => sum + item.total, 0);
+            cartTotal.innerHTML = `<strong>Total: $${total.toLocaleString()}</strong>`;
+            
+            // Update checkout button based on user type
+            switch(currentUser) {
+                case 'b2b':
+                    checkoutText.textContent = '🏢 Process with Account Billing';
+                    break;
+                case 'b2c':
+                    checkoutText.textContent = '💳 Pay with Credit Card';
+                    break;
+                case 'guest':
+                    checkoutText.textContent = '🌟 Guest Checkout';
+                    break;
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Add items to cart first! 🛒', 'warning');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + item.total, 0);
+            totalRevenue += total;
+            totalOrders++;
+            
+            // Track B2B leads for guest users
+            if (currentUser === 'guest') {
+                b2bLeads++;
+            }
+            
+            let message = '';
+            switch(currentUser) {
+                case 'b2b':
+                    message = `Order processed! Invoice sent to TechCorp billing. Total: $${total.toLocaleString()} 🏢`;
+                    break;
+                case 'b2c':
+                    message = `Payment successful! Order confirmation sent. Total: $${total.toLocaleString()} 💳`;
+                    break;
+                case 'guest':
+                    message = `Order placed! Account creation recommended for faster future checkouts. Total: $${total.toLocaleString()} 🌟`;
+                    break;
+            }
+            
+            showNotification(message, 'success');
+            cart = [];
+            updateCart();
+            updateKPIs();
+            
+            // Clear service selections
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.serviceSelections = {};
+            });
+        }
+
+        function updateKPIs() {
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toLocaleString()}`;
+            document.getElementById('b2bLeads').textContent = b2bLeads;
+            
+            const conversionRate = totalOrders > 0 ? Math.round((totalOrders / (totalOrders + Math.max(b2bLeads, 1))) * 100) : 0;
+            document.getElementById('conversionRate').textContent = `${conversionRate}%`;
+            
+            const serviceAttachRate = totalOrders > 0 ? Math.round((serviceAttached / totalOrders) * 100) : 0;
+            document.getElementById('serviceAttach').textContent = `${serviceAttachRate}%`;
+            
+            // Add pulse animation to updated KPIs
+            document.querySelectorAll('.kpi-card').forEach(card => {
+                card.classList.add('pulse');
+                setTimeout(() => card.classList.remove('pulse'), 2000);
+            });
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'success' ? '#00B894' : '#FF6B6B';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize the demo
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserInfo();
+            renderProducts();
+            updateCart();
+        });
+    </script>
+</body>
+</html>
